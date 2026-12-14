@@ -156,7 +156,7 @@ Built during the NovSU Winter University in Engineering Sciences 2026 by an inte
 - **Mawande Mbatha:** team lead; backend (sorting engine, rules, AI and OCR integration, local server, tests)
 - **Wu Jianghui, Guan Keyi:** interface design and presentation
 - **Mangukiya Ankirkumar, Balar Nikunj:** client requirements research
-- **Tlhomelang Thapelo:** frontend and testing
+- **Tlhomelang Thapelo:** frontend and presentation
 
 Thanks to Novgorod State University and the Novgorod Region heritage protection inspectorate.
 
