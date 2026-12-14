@@ -2,7 +2,7 @@
 
 **An offline AI system that turns a chaotic document archive into ordered records: one folder per heritage site.**
 
-[![tests](https://github.com/OWNER/heritage-sorter/actions/workflows/tests.yml/badge.svg)](https://github.com/OWNER/heritage-sorter/actions/workflows/tests.yml)
+[![tests](https://github.com/Mbatha101Projects/heritage-sorter/actions/workflows/tests.yml/badge.svg)](https://github.com/Mbatha101Projects/heritage-sorter/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Runs offline](https://img.shields.io/badge/data-never%20leaves%20the%20computer-success)
