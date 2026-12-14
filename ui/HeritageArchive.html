@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f2f5f4">
+<title>Архив наследия — панель сортировки документов</title>
+<style>
+:root{
+  --ink:#132a39;--muted:#4c5f6d;
+  --teal:#0b7c7c;--teal-dark:#075d61;--teal-pale:#e3f3f1;
+  --amber:#8a4a00;--amber-pale:#fff1d8;
+  --red:#a32219;--red-pale:#fdecea;
+  --blue-pale:#e9f2f8;--line:#cbd6dc;--paper:#fff;--bg:#f2f5f4;
+  --green:#14602f;--green-pale:#e6f4e9;
+  --shadow:0 3px 12px rgba(20,43,59,.07);
+}
+*{box-sizing:border-box}
+html{font-size:20px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-family:"Inter","Roboto","Segoe UI",Roboto,Tahoma,Arial,sans-serif;}
+body.modal-open{overflow:hidden}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid transparent;font-weight:700}
+a{color:var(--teal-dark)}
+:focus-visible{outline:4px solid #e49a20;outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.app{max-width:1680px;margin:0 auto;min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr);background:var(--paper);box-shadow:0 0 28px rgba(20,43,59,.05);}
+aside{background:#eef3f1;border-right:1px solid var(--line);padding:26px 16px 30px;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;line-height:1.18;margin:2px 8px 26px}
+.brand-text{max-width:165px}
+.brand-icon{width:44px;height:44px;background:none;color:#0f2740;display:grid;place-items:center;flex:none}
+.nav{display:grid;gap:6px}
+.nav-link{
+  display:flex;align-items:center;gap:12px;min-height:52px;padding:11px 13px;
+  border-radius:12px;border:2px solid transparent;color:var(--ink);
+  font-size:18px;font-weight:600;line-height:1.25;text-decoration:underline;
+  text-decoration-thickness:2px;text-decoration-color:#c2d0d5;text-underline-offset:4px;
+  cursor:pointer;user-select:none;width:100%;
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav-link .ico{width:26px;height:26px;display:grid;place-items:center;flex:none;color:#4f6a7d;}
+.nav-link .nav-text, .nav-link .ico, .nav-link .nav-badge { pointer-events: none; }
+.nav-link:hover{background:#e2eeeb;text-decoration-color:currentColor;color:var(--teal-dark)}
+.nav-link:hover .ico{color:var(--teal-dark);}
+.nav-link.active{background:#d7eeea;border-color:#9ccfc8;color:#064e52;text-decoration-color:#4f9d99;font-weight:700}
+.nav-link.active .ico{color:var(--teal-dark);}
+.nav-badge{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
+.nav-link.active .nav-badge{border-color:#9ccfc8;color:#064e52}
+main{padding:28px 30px 46px;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:24px}
+.top-titles{flex:1 1 320px;min-width:0}
+.eyebrow{font-size:14px;letter-spacing:.12em;color:var(--muted);font-weight:800;text-transform:uppercase}
+.top h1{font-size:34px;line-height:1.15;margin:6px 0 6px;font-weight:800;letter-spacing:-.01em}
+.subtitle{font-size:19px;color:var(--muted);margin:0;max-width:60ch}
+.top-tools{display:flex;align-items:stretch;gap:12px;flex-wrap:nowrap;justify-content:flex-end;flex:0 0 auto;max-width:100%}
+.search{display:flex;gap:10px;align-items:stretch;flex:0 1 400px;min-width:290px}
+.search .field{position:relative;flex:1 1 auto;min-width:0}
+.search .field-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:21px;height:21px;color:#5a7080;pointer-events:none;}
+.search input{width:100%;height:64px;font-size:19px;color:var(--ink);background:#fff;border:2px solid #9fb0bb;border-radius:14px;padding:0 14px 0 46px;font-family:inherit;min-width:0;}
+.search input::placeholder{color:#65798a;opacity:1}
+.search input:hover{border-color:#788d9b}
+.search .btn{min-height:64px;border-radius:14px;padding:0 22px;font-size:18px;white-space:nowrap}
+.lang{display:inline-flex;align-items:stretch;height:64px;flex:none;border:2px solid #7d929f;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(20,43,59,.12);}
+.lang-btn{border:0;border-radius:0;background:transparent;color:var(--muted);padding:0 18px;font-size:17px;font-weight:800;min-height:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.lang-btn + .lang-btn{border-left:1px solid #cfdbe1}
+.lang-btn:hover:not([aria-pressed="true"]){background:var(--teal-pale);color:var(--teal-dark)}
+.lang-btn[aria-pressed="true"]{background:var(--teal);color:#fff}
+.lang-btn[aria-pressed="true"]:hover{background:var(--teal-dark)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 24px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;border:2px solid transparent;font-family:inherit;}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-primary:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+.btn-light{background:#fff;color:var(--ink);border-color:#aebdc7}
+.btn-light:hover{background:#f1f5f6}
+.btn-row{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;font-size:15px;font-weight:700;border-radius:10px;background:#fff;border:2px solid var(--teal);color:var(--teal-dark);text-decoration:none;white-space:nowrap;font-family:inherit;}
+.btn-row:hover{background:var(--teal-pale)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.metric{border:2px solid var(--line);border-radius:16px;padding:22px;background:#fff;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:4px;}
+.metric-top{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;line-height:1.25}
+.metric-icon{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;flex:none;}
+.metric-icon svg{width:28px;height:28px;stroke-width:2.2;}
+.metric:nth-child(1) .metric-icon{background:#e3f3f1;color:#087f83}
+.metric:nth-child(2) .metric-icon{background:#fff1d8;color:#c77b13}
+.metric:nth-child(3) .metric-icon{background:#e9f2f8;color:#3b7296}
+.number{font-size:52px;font-weight:800;line-height:1.1;margin:10px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.metric-desc{font-size:16px;color:var(--muted);margin:0}
+.panel{background:#fff;border:2px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.panel h2{font-size:23px;margin:0 0 6px;font-weight:800;line-height:1.25}
+.panel-intro{color:var(--muted);font-size:16px;margin:0 0 16px}
+.two-col{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:22px}
+.two-col .panel{margin:0}
+.panel-flush{padding:0;overflow:hidden}
+.panel-flush .flush-head{padding:20px 22px 14px}
+.panel-flush .flush-head h2{margin:0 0 6px}
+.panel-flush .flush-head .panel-intro{margin:0}
+.panel-flush .toolbar{padding:20px 22px 2px;margin-bottom:10px}
+.panel-flush .table-wrap{margin:0;padding:0}
+.panel-flush .legend{margin:14px 22px 0}
+.panel-flush .pager{padding:18px 22px 22px;margin:0}
+.panel-flush .scroll-hint{margin:10px 22px 18px}
+.panel-flush table td:first-child,.panel-flush table th:first-child{padding-left:22px}
+.panel-flush table td:last-child,.panel-flush table th:last-child{padding-right:22px}
+.progress-highlight{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 18px;margin:4px 0 14px;background:var(--teal-pale);border:2px solid #a7d5cf;border-radius:14px}
+.progress-highlight .big-rate{font-size:33px;font-weight:800;line-height:1;color:var(--teal-dark);white-space:nowrap}
+.progress-highlight p{margin:4px 0 0;color:#254b4c;font-size:16px}
+.progress-highlight strong{font-size:17px}
+.progress-row{display:grid;grid-template-columns:180px minmax(0,1fr) 84px;gap:14px;align-items:center;margin:16px 0;font-size:17px;font-weight:600}
+.track{height:20px;background:#e8eef0;border-radius:99px;overflow:hidden;min-width:40px}
+.fill{height:100%;border-radius:99px;min-width:8px}
+.fill.teal{background:var(--teal)}
+.fill.amber{background:#e59a25}
+.fill.blue{background:#719ab5}
+.progress-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.rate{margin-top:18px;padding:14px 16px;background:var(--teal-pale);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.rate strong{font-size:25px;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+.t-wide{min-width:1160px}
+.t-recent{min-width:800px}
+th{text-align:left;padding:12px 10px;background:#f1f5f6;color:#263f4f;border-bottom:2px solid var(--line);white-space:normal;font-size:14px;font-weight:800;letter-spacing:.01em;line-height:1.2;}
+td{text-align:left;padding:15px 10px;border-bottom:1px solid var(--line);font-size:16px;vertical-align:middle;overflow-wrap:break-word}
+tbody tr{height:74px}
+tbody tr[data-open]{cursor:pointer}
+tbody tr:hover{background:#f7faf9}
+tbody tr:last-child td{border-bottom:0}
+.cell-title{font-weight:700;overflow-wrap:anywhere}
+.cell-date{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell-time{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell-num{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.cell-muted{color:var(--muted)}
+.cell-action{text-align:right;white-space:nowrap}
+td .sub{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.t-wide th:first-child,.t-wide td:first-child{position:sticky;left:0;z-index:1;background:#fff}
+.t-wide th:first-child{background:#f1f5f6;z-index:2}
+.t-wide tbody tr:hover td:first-child{background:#f7faf9}
+.t-wide td:first-child{box-shadow:8px 0 8px -9px rgba(19,42,57,.45)}
+.title-btn{display:inline;background:none;border:0;border-radius:4px;padding:0;margin:0;font:inherit;font-weight:700;color:var(--teal-dark);text-align:left;min-height:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;}
+.title-btn:hover{color:#064e52;background:#eaf6f4}
+.loc-cap{display:block;font-size:11.5px;line-height:1.3;text-transform:uppercase;letter-spacing:.07em;color:#6a7883;font-weight:800}
+.loc-val{display:block;font-size:15px;line-height:1.35;color:#2b4150;margin-top:1px}
+.status{display:inline-block;padding:5px 9px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:normal;line-height:1.2;text-align:center;max-width:100%;border:2px solid transparent}
+.ok{background:var(--green-pale);color:var(--green);border-color:#bfe0c9}
+.review{background:var(--amber-pale);color:var(--amber);border-color:#e8b96a}
+.duplicate{background:var(--blue-pale);color:#24577a;border-color:#bcd4e2}
+.pending{background:#f1f3f4;color:#54636e;border-color:#d7dde0}
+.conf{display:inline-block;min-width:70px;text-align:center;padding:5px 8px;border-radius:999px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;border:2px solid transparent;white-space:nowrap;}
+.conf.high{background:var(--green-pale);color:var(--green);border-color:#bfe0c9}
+.conf.mid{background:#eef4f7;color:#255a6e;border-color:#c3d6df}
+.conf.low{background:var(--amber-pale);color:var(--amber);border-color:#e8b96a}
+.conf.crit{background:var(--red-pale);color:var(--red);border-color:#e9aaa4}
+.conf.na{background:#f1f3f4;color:#5b6a75;border-color:#d7dde0}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin:14px 0 0}
+.legend .conf{font-size:14px;min-width:0;padding:4px 9px}
+.scroll-hint{font-size:14px;color:#6b7a85;margin:0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar-info{font-size:17px;font-weight:600}
+.toolbar-info strong{font-size:21px;font-weight:800}
+.toolbar-hint{font-size:15px;color:var(--muted)}
+.pager{margin-top:20px;display:flex;justify-content:center}
+.empty-panel{padding:40px 28px;text-align:center}
+.empty-panel h2{margin-bottom:8px}
+.empty-panel p{color:var(--muted);font-size:17px;max-width:56ch;margin:0 auto 20px}
+.bullet-list{margin:0;padding-left:24px;font-size:18px;color:#2b4150}
+.bullet-list li{margin:10px 0}
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#173b45;color:#fff;padding:16px 24px;border-radius:12px;box-shadow:0 5px 25px rgba(0,0,0,.25);display:none;z-index:60;font-weight:700;max-width:92vw;text-align:center;font-size:17px;line-height:1.4;}
+.toast.show{display:block}
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,33,44,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:18px;outline:none;padding:28px;max-width:700px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.modal h2{font-size:26px;margin:0 0 16px;font-weight:800;line-height:1.25}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.modal-hint{font-size:15px;color:var(--muted);margin:14px 0 0}
+.detail-list{display:grid;gap:12px;margin:0 0 18px}
+.detail-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;padding-bottom:12px;border-bottom:1px solid #e6ebee;font-size:16px;align-items:baseline}
+.detail-label{color:var(--muted);font-weight:600}
+.detail-value{font-weight:700;overflow-wrap:anywhere}
+.conf-panel{display:flex;gap:16px;align-items:center;padding:15px 17px;border-radius:12px;border:2px solid #e8b96a;background:var(--amber-pale);margin:0 0 8px}
+.conf-panel.crit{border-color:#e9aaa4;background:var(--red-pale)}
+.conf-panel-num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.conf-panel p{margin:0;font-size:15px;color:#57452e;line-height:1.45}
+.pair{display:grid;gap:12px;margin-bottom:16px}
+.pair-item{border:2px solid var(--line);border-radius:12px;padding:14px 16px;background:#fafcfc}
+.pair-label{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;margin-bottom:6px}
+.pair-item strong{display:block;font-size:17px;margin-bottom:2px;overflow-wrap:anywhere}
+.pair-item .meta{color:var(--muted);font-size:15px}
+.match-line{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sort-controls{display:flex;align-items:center;gap:16px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 22px;margin-bottom:22px;box-shadow:var(--shadow);}
+.sort-status{flex:1;font-size:18px;font-weight:700;}
+.sort-status.running{color:var(--teal);}
+.sort-status.paused{color:var(--amber);}
+.sort-status.idle{color:var(--muted);}
+.sort-controls{flex-wrap:wrap}
+.sort-progress{flex:1 1 100%;display:flex;align-items:center;gap:14px;font-weight:700;font-size:16px;color:var(--muted)}
+.sort-progress .track{flex:1}
+.sort-progress[hidden]{display:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ctl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ctl-grid .panel:last-child{grid-column:1/-1}
+@media(max-width:1180px){.ctl-grid{grid-template-columns:1fr}}
+.logbox{background:#0f2430;color:#d8e6ea;border-radius:12px;padding:12px 14px;font:13px/1.45 Consolas,"Courier New",monospace;max-height:260px;overflow:auto;white-space:pre-wrap;margin:0}
+.rv-box{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fafcfc}
+.rv-box h3{margin:0 0 8px;font-size:17px}
+.rv-box p{margin:0 0 10px}
+.rv-search{display:flex;gap:10px;margin:8px 0}
+.rv-search input,.fld input,.fld select{flex:1;min-height:48px;font:inherit;font-size:16px;border:2px solid #9fb0bb;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink);width:100%}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700;color:var(--muted);margin:8px 0}
+.check{display:flex;gap:8px;align-items:center;font-size:16px;margin:10px 0}
+.check input{width:20px;height:20px}
+.act-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.act-state{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:4px 0 10px}
+.act-state .dot{width:12px;height:12px;border-radius:50%;background:#9aa7b0;flex:none}
+.act-state.on{color:var(--green)}.act-state.on .dot{background:#1f9d55;box-shadow:0 0 0 4px #d6f0df}
+.act-state.off{color:var(--muted)}
+.act-list{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+.act-item{display:grid;grid-template-columns:70px 130px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.act-time{color:var(--muted);font-variant-numeric:tabular-nums}
+.act-file{font-weight:700;overflow-wrap:anywhere}
+.act-empty{padding:14px 0;color:var(--muted)}
+.act-file .sub{display:block;font-weight:500;color:var(--muted);font-size:14.5px;margin-top:2px}
+.t-wide .status{white-space:nowrap}
+.cell-date .sub{margin-top:2px}
+.hit{display:flex;width:100%;justify-content:flex-start;margin:6px 0;text-align:left;white-space:normal}
+@media(max-width:1500px){.app{grid-template-columns:262px minmax(0,1fr)}main{padding:26px 24px 40px}.search{flex:0 1 380px}}
+@media(max-width:1400px){.top{align-items:stretch}.top-titles{flex:1 1 100%}.top-tools{width:100%;flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}.search{flex:1 1 320px;max-width:none}}
+@media(max-width:1180px){.cards{grid-template-columns:1fr}.metric{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 18px}.metric-top{flex:1 1 100%}.metric .number{margin:8px 0 6px}.metric-desc{flex:1 1 100%;margin:0}.top-tools{width:100%;justify-content:flex-start}.search{flex:1 1 300px}}
+@media(max-width:900px){html{font-size:19px}.app{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 14px}.brand{margin:0 0 14px;font-size:20px}.brand-text{max-width:none}.brand-icon{width:38px;height:38px}.brand-icon svg{width:36px;height:36px}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-link{font-size:17px;min-height:56px;padding:8px 10px;gap:9px}.nav-badge{font-size:13px;padding:1px 7px}main{padding:20px 14px 34px}.top h1{font-size:28px}.subtitle{font-size:17px}.search{flex:1 1 100%;flex-wrap:wrap}.search .field{flex:1 1 100%}.search .btn{flex:1 1 100%;width:100%}.lang{flex:1 1 100%}.lang-btn{flex:1 1 50%}.number{font-size:44px}.progress-row{grid-template-columns:130px minmax(0,1fr) 66px;font-size:15px}.panel-flush .flush-head{padding:18px 16px 12px}.panel-flush .toolbar{padding:18px 16px 2px}.panel-flush .legend{margin:12px 16px 0}.panel-flush .scroll-hint{margin:10px 16px 16px}.panel-flush table td:first-child,.panel-flush table th:first-child{padding-left:16px}.panel-flush table td:last-child,.panel-flush table th:last-child{padding-right:16px}.modal{padding:22px}.modal h2{font-size:22px}.detail-row{grid-template-columns:1fr;gap:2px}.t-wide th:first-child,.t-wide td:first-child{position:static;box-shadow:none}.sort-controls{flex-direction:column;align-items:stretch}}
+@media(max-width:560px){.nav{grid-template-columns:1fr}.cards{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></div>
+      <div class="brand-text" data-i18n="brand">Архив наследия</div>
+    </div>
+    <nav class="nav" aria-label="Основная навигация" data-i18n-aria="navAria">
+      <a class="nav-link" href="#/" data-nav="home">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        <span class="nav-text" data-i18n="navHome">Главная</span>
+      </a>
+      <a class="nav-link" href="#/documents" data-nav="documents">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
+        <span class="nav-text" data-i18n="navDocuments">Все документы</span>
+      </a>
+      <a class="nav-link" href="#/review" data-nav="review">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="m9 14 2 2 4-4"/></svg></span>
+        <span class="nav-text" data-i18n="navReview">Файлы на проверку</span>
+        <span class="nav-badge" data-badge="review" hidden>0</span>
+      </a>
+      <a class="nav-link" href="#/duplicates" data-nav="duplicates">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+        <span class="nav-text" data-i18n="navDuplicates">Дубли</span>
+        <span class="nav-badge" data-badge="duplicates" hidden>0</span>
+      </a>
+      <a class="nav-link" href="#/reports" data-nav="reports">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
+        <span class="nav-text" data-i18n="navReports">Отчёты</span>
+      </a>
+      <a class="nav-link" href="#/control" data-nav="control">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="nav-text" data-i18n="navControl">Управление</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="top-titles">
+        <div class="eyebrow" data-i18n="eyebrow">АРХИВ НАСЛЕДИЯ</div>
+        <h1 id="pageTitle">Панель сортировки документов</h1>
+        <p class="subtitle" id="pageSubtitle"></p>
+      </div>
+      <div class="top-tools">
+        <form class="search" role="search" id="searchForm">
+          <div class="field">
+            <svg class="field-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label class="sr-only" for="searchInput" data-i18n="searchLabel">Поиск документов</label>
+            <input id="searchInput" type="search" name="q" placeholder="Поиск документов…" data-i18n-ph="searchPh" autocomplete="off" enterkeyhint="search">
+          </div>
+          <button class="btn btn-primary" type="submit" data-i18n="searchBtn">Найти</button>
+        </form>
+        <div class="lang" role="group" aria-label="Язык интерфейса" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn" data-lang="ru" aria-pressed="true" lang="ru">Русский</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sort-controls" id="sortControls">
+      <div class="sort-status idle" id="sortStatus">Сортировка: не запущена</div>
+      <button class="btn btn-primary" id="btnStartSort" type="button">Начать сортировку</button>
+      <button class="btn btn-light" id="btnPauseSort" type="button" style="display:none;">Пауза</button>
+      <button class="btn btn-light" id="btnResumeSort" type="button" style="display:none;">Продолжить</button>
+      <button class="btn btn-light" id="btnStopSort" type="button" style="display:none;">Остановить</button>
+      <div class="sort-progress" id="sortProgress" hidden></div>
+    </div>
+
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<noscript>
+  <p style="padding:24px;font-size:18px">Для работы страницы нужен JavaScript. Включите его в настройках браузера.</p>
+</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   Heritage Archive UI - connected to the local server (server.py).
+   All data comes from output/report.json via /api/report; all actions go
+   to /api/... on 127.0.0.1. Nothing leaves this computer.
+   ===================================================================== */
+
+const STR={
+ru:{
+  docTitle:'Архив наследия — панель сортировки документов',
+  brand:'Архив наследия',eyebrow:'АРХИВ НАСЛЕДИЯ',
+  navAria:'Основная навигация',langAria:'Язык интерфейса',
+  navHome:'Главная',navDocuments:'Все документы',navReview:'Файлы на проверку',
+  navDuplicates:'Дубли',navReports:'Отчёты',navControl:'Управление',
+  searchPh:'Поиск документов…',searchBtn:'Найти',searchLabel:'Поиск документов',
+  pageHomeTitle:'Панель сортировки документов',pageHomeSub:'Обзор архива. Данные обновляются автоматически.',
+  cardSorted:'Разложено по папкам',cardSortedNote:'Файлы уже в папках объектов, районов или служебных разделов.',
+  cardReview:'Требуют проверки',cardReviewNote:'Система не уверена или не нашла подсказок — решает человек.',
+  cardDup:'Дубли',cardDupNote:'Точные копии отложены в _Duplicates и никогда не удаляются.',
+  progressTitle:'Итоги сортировки',progressIntro:'Как распределились файлы.',
+  progressLead:'Доля файлов, разложенных автоматически',progressLeadNote:'Остальное ждёт решения человека в разделе «Файлы на проверку».',
+  rowAuto:'Разложено',rowReview:'На проверку',rowUnsorted:'Без подсказок',rowDup:'Дубли',
+  rateLabel:'Доля автоматической сортировки',
+  recentTitle:'Последние обработанные файлы',recentIntro:'Нажмите на путь, чтобы скопировать его, или на строку — чтобы открыть подробности.',
+  legendNote:'Ниже 80% — система не уверена, файл проверяет человек.',
+  thDoc:'Документ',thSite:'Объект / раздел',thType:'Тип документа',thStatus:'Статус',
+  thConf:'Уверенность',thDate:'Дата',thTime:'Время',thResult:'Результат',thPlacedIn:'Размещено',thWhy:'Обоснование',
+  stSorted:'Разложено',stReview:'Нужна проверка',stUnsorted:'Без подсказок',stDup:'Дубль',stVerified:'Проверено человеком',
+  scrollHint:'Прокрутите таблицу вправо, чтобы увидеть все столбцы.',
+  pageDocumentsTitle:'Все документы',pageDocumentsSub:'Все обработанные файлы: {n}. Новые файлы появляются автоматически.',
+  showing:'Показано {a} из {b}',docsHint:'Новые — сверху. Нажмите на название, чтобы открыть подробности.',moreBtn:'Показать ещё 50',
+  pageReviewTitle:'Файлы на проверку',pageReviewSub:'Файлы, в которых система не уверена или не нашла подсказок. Выберите правильное место — файл будет перемещён, а система запомнит решение.',
+  leftToReview:'Осталось проверить: {n} {word}',reviewHint:'Нажмите на название, чтобы разложить файл.',
+  reviewLegend:'Файл никогда не удаляется: он только перемещается в выбранную папку.',
+  reviewEmptyTitle:'Все файлы проверены',reviewEmptyText:'Сейчас нет файлов, которым нужна проверка.',backHome:'На главную',
+  pageDupTitle:'Дубли',pageDupSub:'Точные копии отложены в папку _Duplicates. Похожие фотографии отмечены для сравнения. Ничего не удаляется.',
+  dupFound:'Найдено: {n}',dupHint:'Откройте оба файла, чтобы сравнить.',thPair:'Оригинал / похожий файл',thKind:'Вид',
+  dupExact:'Точная копия',dupSimilar:'Похожее фото',
+  dupEmptyTitle:'Дублей нет',dupEmptyText:'Повторяющиеся файлы не найдены.',
+  pageReportsTitle:'Отчёты',pageReportsSub:'Сводка по архиву.',
+  repAvg:'Средняя уверенность',repAvgNote:'По файлам, разложенным по объектам.',
+  repSites:'Объектов с документами',repSitesNote:'Из них новых (подтвердить): {n}.',
+  repAi:'Прочитано локальным ИИ',repAiNote:'Остальное решили быстрые правила.',
+  repTypesTitle:'Документы по типам',repTypesIntro:'Сколько файлов каждого типа.',
+  repDistTitle:'Документы по районам',repDistIntro:'Сколько файлов в каждом районе.',
+  pageSearchTitle:'Результаты поиска',searchSubQuery:'По запросу «{q}».',searchSubEmpty:'Введите слово в строку поиска.',
+  searchFound:'Найдено: {n}',searchFirst:'показаны первые {n}',searchHint:'Нажмите на название, чтобы открыть подробности.',
+  searchEmptyTitle:'Ничего не найдено',searchEmptyText:'Попробуйте другое слово: название объекта, район, тип документа или часть имени файла.',
+  searchPromptTitle:'Введите запрос',searchPromptText:'Например: название объекта, район или часть имени файла.',
+  searchEmptyToast:'Введите слово для поиска.',
+  notFoundTitle:'Страница не найдена',notFoundSub:'Такой страницы нет.',notFoundText:'Откройте главную страницу.',toHome:'На главную',
+  dlgDocTitle:'Документ',dlgReviewTitle:'Разложить файл',
+  lblDoc:'Файл',lblSite:'Объект / раздел',lblType:'Тип документа',lblAdded:'Обработан',lblConf:'Уверенность',
+  lblFrom:'Откуда',lblSummary:'Кратко (ИИ)',lblSecond:'Второй вариант',
+  btnClose:'Закрыть',btnLocate:'Показать в папке',btnOpenFile:'Открыть файл',btnUndo:'Отменить последнее перемещение',
+  rvSuggested:'Предложение системы',rvAccept:'Подтвердить: {site}',
+  rvOtherSite:'Другой объект',rvSearchPh:'Название или адрес объекта…',rvFind:'Найти',rvNoSites:'Ничего не найдено.',
+  rvNewSite:'Новый объект (нет в реестре)',rvNewName:'Название объекта',rvNewAddr:'Адрес (необязательно)',rvNewDistrict:'Район',rvCreate:'Создать и разложить',
+  rvAdmin:'Служебный документ',rvAdminBtn:'Разложить в служебные',rvPerson:'Сотрудник (необязательно)',
+  rvDistrict:'Документ о районе в целом',rvDistrictBtn:'Разложить в район',rvDocType:'Тип документа',
+  rvDone:'Файл перемещён: {dest}',
+  copiedToast:'Путь скопирован.',copyFailed:'Не удалось скопировать. Путь: ',openFolderHint:'Скопировать путь',
+  sortIdle:'Сортировка: не запущена',sortRunning:'Сортировка выполняется',sortPaused:'Сортировка на паузе',
+  btnStartSort:'Начать сортировку',btnPauseSort:'Пауза',btnResumeSort:'Продолжить',btnStopSort:'Остановить',
+  toastSortStarted:'Сортировка запущена.',toastSortPaused:'Пауза после текущего файла.',toastSortResumed:'Сортировка продолжается.',toastSortStopped:'Сортировка остановлена. При следующем запуске готовые файлы будут пропущены.',
+  dlgStartTitle:'Начать сортировку архива',startText:'Выберите КОПИЮ архива. Оригиналы не изменяются: файлы только копируются. Если сортировка уже запускалась для этой папки, готовые файлы будут пропущены.',
+  startPick:'Выбрать папку…',startPathPh:'D:\\Archive_copy',startNoAi:'Только правила (быстрее, без ИИ)',startGo:'Начать',
+  progressOf:'{a} из {b} файлов',
+  noServerTitle:'Программа не запущена',noServerText:'Эту страницу нужно открывать через файл Start_Heritage_Archive.bat — он запускает программу на этом компьютере.',
+  pageControlTitle:'Управление',pageControlSub:'Всё, для чего раньше нужны были файлы .bat — здесь, в один клик.',
+  ctlSystem:'Проверка системы',ctlAi:'Локальный ИИ',ctlAiOk:'работает ({m})',ctlAiNoModel:'запущен, но модель {m} не скачана — запустите 1_setup.bat',ctlAiOff:'не запущен — откройте приложение Ollama',
+  ctlOcr:'Распознавание сканов (OCR)',ctlLo:'LibreOffice (старые .doc/.xls)',ctlZip:'7-Zip (архивы .rar/.7z)',ctlReg:'Объектов в реестре',
+  ctlOk:'есть',ctlMissing:'не установлено',
+  ctlInbox:'Папка «Входящие» (Inbox)',ctlInboxText:'Когда наблюдатель включён, всё, что положено в папку Inbox, раскладывается автоматически.',
+  ctlWatchOn:'Включить наблюдатель',ctlWatchOff:'Выключить наблюдатель',ctlWatchRunning:'Наблюдатель работает',ctlWatchStopped:'Наблюдатель выключен',ctlOpenInbox:'Открыть папку Inbox',
+  ctlArchive:'Архив',ctlOpenArchive:'Открыть разобранный архив',ctlPreview:'Схема структуры папок',ctlRebuild:'Обновить отчёты',ctlFixDistricts:'Найти районы для «_District_Unknown»',
+  ctlRegister:'Реестр объектов',ctlRegText:'Загрузите Excel/CSV/PDF реестра. «Начать заново» — заменить реестр этим файлом.',ctlRegPick:'Выбрать файл и загрузить',ctlRegFresh:'Начать заново',
+  ctlTools:'Проверка программы',ctlSelftest:'Запустить самопроверку (44 теста)',
+  ctlLog:'Журнал работы',ctlLogSort:'Сортировка',ctlLogWatch:'Наблюдатель',ctlLogTask:'Задачи',ctlLogEmpty:'Пока пусто.',
+  toastStarted:'Запущено.',toastFailed:'Ошибка: ',
+  kindDistrict:'район, общее',kindAdmin:'служебное',kindNone:'—',
+  unsortedDetail:'Без подсказок',
+  actTitle:'Что происходит сейчас',actIntro:'Последние действия программы. Новые — сверху.',actWatchOn:'Наблюдатель папки Inbox включён — новые файлы раскладываются автоматически.',
+  actWatchOff:'Наблюдатель папки Inbox выключен.',actSorting:'Идёт сортировка архива: {a} из {b} файлов.',actEmpty:'Пока ничего не происходило. Включите наблюдатель и положите файлы в папку Inbox.',
+  actMore:'Подробный журнал — в разделе «Управление».',
+  evFILED:'Разложен',evREVIEW:'На проверку',evUNSORTED:'Без подсказок',evDUPLICATE:'Дубль',evRECEIVED:'Получен',evERROR:'Ошибка',
+  dlgRefileTitle:'Переложить файл',refileHint:'Чтобы переложить файл, откройте его в разделе «Все документы».',btnGoDocs:'Открыть в «Все документы»'
+},
+en:{
+  docTitle:'Heritage Archive — sorting dashboard',
+  brand:'Heritage Archive',eyebrow:'HERITAGE ARCHIVE',
+  navAria:'Main navigation',langAria:'Interface language',
+  navHome:'Home',navDocuments:'All documents',navReview:'Files to review',
+  navDuplicates:'Duplicates',navReports:'Reports',navControl:'Control centre',
+  searchPh:'Search documents…',searchBtn:'Search',searchLabel:'Search documents',
+  pageHomeTitle:'Document sorting dashboard',pageHomeSub:'Archive overview. Updates automatically.',
+  cardSorted:'Filed',cardSortedNote:'Files already in site, district or administrative folders.',
+  cardReview:'Need review',cardReviewNote:'The system is unsure or found no clue — a person decides.',
+  cardDup:'Duplicates',cardDupNote:'Exact copies are set aside in _Duplicates and never deleted.',
+  progressTitle:'Sorting results',progressIntro:'How the files were distributed.',
+  progressLead:'Share of files filed automatically',progressLeadNote:'The rest waits for a person in "Files to review".',
+  rowAuto:'Filed',rowReview:'To review',rowUnsorted:'No clue',rowDup:'Duplicates',
+  rateLabel:'Automatic filing rate',
+  recentTitle:'Latest processed files',recentIntro:'Click a path to copy it, or a row to see details.',
+  legendNote:'Below 80% — the system is unsure and a person checks the file.',
+  thDoc:'Document',thSite:'Site / section',thType:'Document type',thStatus:'Status',
+  thConf:'Confidence',thDate:'Date',thTime:'Time',thResult:'Result',thPlacedIn:'Placed in',thWhy:'Why',
+  stSorted:'Filed',stReview:'Needs review',stUnsorted:'No clue',stDup:'Duplicate',stVerified:'Checked by a person',
+  scrollHint:'Scroll the table to the right to see all columns.',
+  pageDocumentsTitle:'All documents',pageDocumentsSub:'All processed files: {n}. New files appear automatically.',
+  showing:'Showing {a} of {b}',docsHint:'Newest first. Click a title to see details.',moreBtn:'Show 50 more',
+  pageReviewTitle:'Files to review',pageReviewSub:'Files the system is unsure about or found no clue for. Choose the right place — the file is moved and the system remembers.',
+  leftToReview:'Left to review: {n} {word}',reviewHint:'Click a title to file it.',
+  reviewLegend:'A file is never deleted: it is only moved to the folder you choose.',
+  reviewEmptyTitle:'All files reviewed',reviewEmptyText:'No files need review right now.',backHome:'Back to home',
+  pageDupTitle:'Duplicates',pageDupSub:'Exact copies are set aside in _Duplicates. Similar photos are flagged for comparison. Nothing is deleted.',
+  dupFound:'Found: {n}',dupHint:'Open both files to compare.',thPair:'Original / similar file',thKind:'Kind',
+  dupExact:'Exact copy',dupSimilar:'Similar photo',
+  dupEmptyTitle:'No duplicates',dupEmptyText:'No repeated files were found.',
+  pageReportsTitle:'Reports',pageReportsSub:'Archive summary.',
+  repAvg:'Average confidence',repAvgNote:'Across files filed to a site.',
+  repSites:'Sites with documents',repSitesNote:'New sites to confirm: {n}.',
+  repAi:'Read by the local AI',repAiNote:'The rest was decided by the fast rules.',
+  repTypesTitle:'Documents by type',repTypesIntro:'How many files of each type.',
+  repDistTitle:'Documents by district',repDistIntro:'How many files in each district.',
+  pageSearchTitle:'Search results',searchSubQuery:'For “{q}”.',searchSubEmpty:'Type a word in the search box.',
+  searchFound:'Found: {n}',searchFirst:'first {n} shown',searchHint:'Click a title to see details.',
+  searchEmptyTitle:'Nothing found',searchEmptyText:'Try another word: a site name, district, document type or part of a file name.',
+  searchPromptTitle:'Enter a query',searchPromptText:'For example: a site name, a district or part of a file name.',
+  searchEmptyToast:'Type a word to search.',
+  notFoundTitle:'Page not found',notFoundSub:'There is no such page.',notFoundText:'Open the home page.',toHome:'Home',
+  dlgDocTitle:'Document',dlgReviewTitle:'File this document',
+  lblDoc:'File',lblSite:'Site / section',lblType:'Document type',lblAdded:'Processed',lblConf:'Confidence',
+  lblFrom:'Came from',lblSummary:'Summary (AI)',lblSecond:'Second choice',
+  btnClose:'Close',btnLocate:'Show in folder',btnOpenFile:'Open file',btnUndo:'Undo last move',
+  rvSuggested:'System suggestion',rvAccept:'Confirm: {site}',
+  rvOtherSite:'Another site',rvSearchPh:'Site name or address…',rvFind:'Find',rvNoSites:'Nothing found.',
+  rvNewSite:'New site (not in the register)',rvNewName:'Site name',rvNewAddr:'Address (optional)',rvNewDistrict:'District',rvCreate:'Create and file',
+  rvAdmin:'Administrative document',rvAdminBtn:'File as administrative',rvPerson:'Employee (optional)',
+  rvDistrict:'About a district as a whole',rvDistrictBtn:'File under the district',rvDocType:'Document type',
+  rvDone:'File moved: {dest}',
+  copiedToast:'Path copied.',copyFailed:'Copy failed. Path: ',openFolderHint:'Copy path',
+  sortIdle:'Sorting: not running',sortRunning:'Sorting is running',sortPaused:'Sorting is paused',
+  btnStartSort:'Start sorting',btnPauseSort:'Pause',btnResumeSort:'Resume',btnStopSort:'Stop',
+  toastSortStarted:'Sorting started.',toastSortPaused:'Pausing after the current file.',toastSortResumed:'Sorting resumed.',toastSortStopped:'Sorting stopped. Next time, finished files are skipped.',
+  dlgStartTitle:'Sort an archive',startText:'Choose a COPY of the archive. Originals are never changed: files are only copied. If this folder was sorted before, finished files are skipped.',
+  startPick:'Choose folder…',startPathPh:'D:\\Archive_copy',startNoAi:'Rules only (faster, no AI)',startGo:'Start',
+  progressOf:'{a} of {b} files',
+  noServerTitle:'The program is not running',noServerText:'Open this page with Start_Heritage_Archive.bat — it starts the program on this computer.',
+  pageControlTitle:'Control centre',pageControlSub:'Everything that used to need .bat files — here, in one click.',
+  ctlSystem:'System check',ctlAi:'Local AI',ctlAiOk:'running ({m})',ctlAiNoModel:'running, but model {m} is not downloaded — run 1_setup.bat',ctlAiOff:'not running — open the Ollama app',
+  ctlOcr:'Reading scans (OCR)',ctlLo:'LibreOffice (old .doc/.xls)',ctlZip:'7-Zip (.rar/.7z archives)',ctlReg:'Sites in the register',
+  ctlOk:'installed',ctlMissing:'not installed',
+  ctlInbox:'Inbox folder',ctlInboxText:'While the watcher is on, anything put into the Inbox folder is sorted automatically.',
+  ctlWatchOn:'Turn watcher on',ctlWatchOff:'Turn watcher off',ctlWatchRunning:'Watcher is on',ctlWatchStopped:'Watcher is off',ctlOpenInbox:'Open Inbox folder',
+  ctlArchive:'Archive',ctlOpenArchive:'Open sorted archive',ctlPreview:'Folder structure preview',ctlRebuild:'Rebuild reports',ctlFixDistricts:'Find districts for "_District_Unknown"',
+  ctlRegister:'Site register',ctlRegText:'Load the register from Excel/CSV/PDF. "Start fresh" replaces the register with this file.',ctlRegPick:'Choose file and load',ctlRegFresh:'Start fresh',
+  ctlTools:'Program check',ctlSelftest:'Run self-test (44 checks)',
+  ctlLog:'Activity log',ctlLogSort:'Sorting',ctlLogWatch:'Watcher',ctlLogTask:'Tasks',ctlLogEmpty:'Nothing yet.',
+  toastStarted:'Started.',toastFailed:'Error: ',
+  kindDistrict:'district, general',kindAdmin:'administrative',kindNone:'—',
+  unsortedDetail:'No clue',
+  actTitle:'What is happening now',actIntro:'Latest program activity. Newest first.',actWatchOn:'The Inbox watcher is on — new files are sorted automatically.',
+  actWatchOff:'The Inbox watcher is off.',actSorting:'Sorting the archive: {a} of {b} files.',actEmpty:'Nothing has happened yet. Turn the watcher on and put files into the Inbox folder.',
+  actMore:'The detailed log is in the Control centre.',
+  evFILED:'Filed',evREVIEW:'To review',evUNSORTED:'No clue',evDUPLICATE:'Duplicate',evRECEIVED:'Received',evERROR:'Error',
+  dlgRefileTitle:'Re-file this document',refileHint:'To move this file, open it in All documents.',btnGoDocs:'Open in All documents'
+}};
+
+const TYPE_RU={
+  '01_Ownership_and_Rosreestr':'Собственность, Росреестр','02_Protection_obligation':'Охранное обязательство',
+  '03_Inspection_and_condition':'Осмотр и состояние','04_Project_and_restoration':'Проект и реставрация',
+  '05_Expertise':'Экспертиза (ГИКЭ)','06_Registration_and_passport':'Учёт и паспорт','07_Boundaries_and_zones':'Границы и зоны',
+  '08_Photos':'Фотографии','09_Correspondence':'Переписка','10_Legal_and_court':'Суды и претензии',
+  '11_Control_and_supervision':'Контроль и надзор','99_Other':'Прочее',
+  'Legal_and_Court':'Суды (общее)','Rosreestr_and_Property':'Росреестр (общее)','Powers_of_Attorney':'Доверенности',
+  'HR_and_Employees':'Кадры','Regulations_NPA':'НПА и приказы','Control_and_Supervision':'Контроль (общее)',
+  'Templates_and_Samples':'Образцы и шаблоны','Lists_and_Registers':'Списки и реестры','Meetings_and_Board':'Совещания, коллегии',
+  'Correspondence':'Переписка (общая)','Reports_General':'Отчёты (общие)','Certificates_and_Signatures':'Сертификаты, ЭЦП',
+  'Publications_and_Media':'Публикации и СМИ','Other_Administrative':'Прочее служебное'
+};
+const TYPE_COLORS=['#087f83','#36a6b2','#83c4df','#a9e3e6','#83a9c4','#5b8fa8','#c9d0d5','#0b5f63','#e59a25','#a3c9a8','#7aa0b8','#b9c4cb'];
+
+const IC={
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  cpu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>'
+};
+
+let lang='ru',L=STR.ru,numFmt=new Intl.NumberFormat('ru-RU'),decSep=',';
+const state={limit:50,report:null,status:null,cats:null,reportTime:null,server:location.protocol!=='file:'};
+let docs=[],byId=new Map();
+
+/* ---------------- small helpers ---------------- */
+function sub(t,v){return String(t).replace(/\{(\w+)\}/g,function(m,k){return v[k]!==undefined?v[k]:m})}
+function fn(n){return numFmt.format(n||0)}
+function plural(n,f){const a=Math.abs(n)%100,b=a%10;if(a>10&&a<20)return f[2];if(b>1&&b<5)return f[1];if(b===1)return f[0];return f[2]}
+function fileWord(n){return lang==='ru'?plural(n,['файл','файла','файлов']):(n===1?'file':'files')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad2(n){return n<10?'0'+n:''+n}
+function fmtDate(d){return isNaN(d)?'—':(lang==='ru'?pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear():pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+'/'+d.getFullYear())}
+function fmtTime(d){return isNaN(d)?'':pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function pctText(v){return (v||0).toFixed(1).replace('.',decSep)+'%'}
+function typeLabel(code){
+  if(!code)return '—';
+  if(lang==='ru'&&TYPE_RU[code])return TYPE_RU[code];
+  const c=(state.cats&&state.cats.site_doc_types.concat(state.cats.admin_categories).find(function(x){return x.folder===code}));
+  return c&&c.label?c.label:String(code).replace(/^\d\d_/,'').replace(/_/g,' ');
+}
+
+/* ---------------- server calls ---------------- */
+function api(path,body){
+  const opt=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||r.statusText);return j})});
+}
+
+/* ---------------- report -> rows ---------------- */
+function toDoc(r){
+  const status=r.status==='filed'||r.status==='reviewed'?'sorted':(r.status==='duplicate'?'duplicate':(r.status==='unsorted'?'unsorted':'review'));
+  let site=r.site_name;
+  if(!site&&r.kind==='district')site=(r.district||'')+' ('+L.kindDistrict+')';
+  if(!site&&r.kind==='admin')site=typeLabel(r.admin_category)+(r.person?' · '+r.person:(r.organisation?' · '+r.organisation:(r.year?' · '+r.year:'')));
+  return {id:r.id,r:r,title:r.file_name,site:site||'—',type:r.doc_type||r.admin_category||'',status:status,
+    human:!!r.human_confirmed,conf:r.site_score?Math.round(r.site_score*100):0,path:r.location||'',why:r.reason||'',
+    date:new Date(r.time),file:r.file_path||''};
+}
+function loadReport(force){
+  if(!state.server)return Promise.resolve();
+  return api('/api/report').then(function(rep){
+    state.report=rep;
+    docs=(rep.records||[]).map(toDoc);
+    byId=new Map(docs.map(function(d){return [d.id,d]}));
+    if(force||!busy())render(true);
+  }).catch(function(){});
+}
+function busy(){
+  const a=document.activeElement;
+  return backdrop.classList.contains('show')||(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))||String(window.getSelection())!=='';
+}
+function stats(){
+  const s={sorted:0,review:0,unsorted:0,dups:0,total:docs.length,confSum:0,confN:0,ai:0};
+  docs.forEach(function(d){
+    if(d.status==='sorted')s.sorted++;else if(d.status==='review')s.review++;else if(d.status==='unsorted')s.unsorted++;else s.dups++;
+    if(d.status==='sorted'&&d.conf){s.confSum+=d.conf;s.confN++}
+    if(d.r.ai_used)s.ai++;
+  });
+  s.avgConf=s.confN?s.confSum/s.confN:0;
+  return s;
+}
+
+/* ---------------- badges & cells ---------------- */
+function confBadge(c){if(!c)return '<span class="conf na">—</span>';const cls=c<60?'crit':(c<80?'low':(c<90?'mid':'high'));return '<span class="conf '+cls+'">'+c+'%</span>'}
+function statusBadge(d){
+  if(d.human)return '<span class="status ok">'+L.stVerified+'</span>';
+  if(d.status==='review')return '<span class="status review">'+L.stReview+'</span>';
+  if(d.status==='unsorted')return '<span class="status pending">'+L.stUnsorted+'</span>';
+  if(d.status==='duplicate')return '<span class="status duplicate">'+L.stDup+'</span>';
+  return '<span class="status ok">'+L.stSorted+'</span>';
+}
+function locationCell(d){return '<span class="loc-cap">'+L.thPlacedIn+'</span><a href="javascript:void(0)" data-copy-path="'+esc(d.file||d.path)+'" title="'+L.openFolderHint+'" class="loc-val title-btn">'+esc(d.path)+'</a>'}
+function whyCell(d){return '<span class="loc-cap">'+L.thWhy+'</span><span class="loc-val">'+esc(d.why)+'</span>'}
+
+function docTable(list,withStatus){
+  const rows=list.map(function(d){
+    return '<tr data-open="'+d.id+'">'+
+      '<td class="cell-title"><button class="title-btn" type="button" data-open="'+d.id+'">'+esc(d.title)+'</button></td>'+
+      '<td>'+esc(d.site)+'</td><td>'+esc(typeLabel(d.type))+'</td>'+
+      (withStatus?'<td>'+statusBadge(d)+'</td>':'')+
+      '<td class="cell-loc">'+locationCell(d)+'</td><td class="cell-loc">'+whyCell(d)+'</td>'+
+      '<td>'+confBadge(d.conf)+'</td><td class="cell-date">'+fmtDate(d.date)+'<span class="sub">'+fmtTime(d.date)+'</span></td></tr>';
+  }).join('');
+  const cols=withStatus?'<col style="width:18%"><col style="width:12%"><col style="width:11%"><col style="width:10%"><col style="width:17%"><col style="width:17%"><col style="width:7%"><col style="width:8%">'
+    :'<col style="width:21%"><col style="width:14%"><col style="width:12%"><col style="width:18%"><col style="width:20%"><col style="width:7%"><col style="width:8%">';
+  return '<div class="table-wrap"><table class="t-wide"><colgroup>'+cols+'</colgroup><thead><tr>'+
+    '<th scope="col">'+L.thDoc+'</th><th scope="col">'+L.thSite+'</th><th scope="col">'+L.thType+'</th>'+
+    (withStatus?'<th scope="col">'+L.thStatus+'</th>':'')+
+    '<th scope="col">'+L.thPlacedIn+'</th><th scope="col">'+L.thWhy+'</th><th scope="col">'+L.thConf+'</th><th scope="col">'+L.thDate+'</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div><p class="scroll-hint" hidden>'+L.scrollHint+'</p>';
+}
+function emptyPanel(t,x,btn){return '<section class="panel empty-panel"><h2>'+t+'</h2><p>'+x+'</p>'+(btn?'<a class="btn btn-primary" href="#/">'+L.backHome+'</a>':'')+'</section>'}
+function bars(list,key,valKey,labelFn){
+  const max=Math.max.apply(null,list.map(function(x){return x[valKey]}).concat([1]));
+  return list.map(function(x,i){
+    const lab=labelFn?labelFn(x[key]):x[key];
+    return '<div class="progress-row"><span>'+esc(lab)+'</span><div class="track" role="img" aria-label="'+esc(lab)+': '+x[valKey]+'"><div class="fill" style="width:'+(x[valKey]/max*100).toFixed(1)+'%;background:'+TYPE_COLORS[i%TYPE_COLORS.length]+'"></div></div><span class="progress-value">'+fn(x[valKey])+'</span></div>';
+  }).join('');
+}
+
+/* ---------------- views ---------------- */
+function resultsPanel(){
+  const s=stats(),rate=s.total?s.sorted/s.total*100:0,pct=function(n){return s.total?(n/s.total*100).toFixed(1):0};
+  const row=function(lab,n,cls){return '<div class="progress-row"><span>'+lab+'</span><div class="track"><div class="fill '+cls+'" style="width:'+pct(n)+'%"></div></div><span class="progress-value">'+fn(n)+'</span></div>'};
+  return '<section class="panel" style="margin-bottom:18px"><h2>'+L.progressTitle+'</h2><p class="panel-intro">'+L.progressIntro+'</p>'+
+    '<div class="progress-highlight"><div><strong>'+L.progressLead+'</strong><p>'+L.progressLeadNote+'</p></div><div class="big-rate">'+pctText(rate)+'</div></div>'+
+    row(L.rowAuto,s.sorted,'teal')+row(L.rowReview,s.review,'amber')+row(L.rowUnsorted,s.unsorted,'blue')+row(L.rowDup,s.dups,'blue')+'</section>';
+}
+const EV_RE=/\[(FILED|REVIEW|UNSORTED|DUPLICATE|RECEIVED|ERROR)\]\s*(.*)$/;
+function activityEvents(){
+  const st=state.status;if(!st)return [];
+  const lines=(st.watcher.log||[]).concat(st.sort.log||[]);
+  const out=[];
+  lines.forEach(function(line){
+    const m=line.match(EV_RE);if(!m)return;
+    const time=(line.match(/^(\d\d:\d\d(:\d\d)?)/)||[])[1]||'';
+    let rest=m[2],file=rest,where='';
+    const k=rest.indexOf('  ->  ');
+    if(k>=0){file=rest.slice(0,k);where=rest.slice(k+6).replace(/\s+\(.*$/,'')}
+    file=file.replace(/\s+-\s+sorting\.\.\.$/,'').split('/').pop();
+    out.push({time:time,kind:m[1],file:file,where:where});
+  });
+  return out.slice(-10).reverse();
+}
+function activityPanel(){
+  const st=state.status;if(!st)return '';
+  const w=st.watcher.running,p=st.progress,ev=activityEvents();
+  const cls={FILED:'ok',REVIEW:'review',UNSORTED:'pending',DUPLICATE:'duplicate',RECEIVED:'pending',ERROR:'review'};
+  const items=ev.length?ev.map(function(e){
+    return '<li class="act-item"><span class="act-time">'+esc(e.time)+'</span><span class="status '+cls[e.kind]+'">'+(L['ev'+e.kind]||e.kind)+'</span>'+
+      '<span class="act-file">'+esc(e.file)+(e.where?'<span class="sub">→ '+esc(e.where)+'</span>':'')+'</span></li>';
+  }).join(''):'<li class="act-empty">'+L.actEmpty+'</li>';
+  return '<section class="panel act-panel" style="margin-bottom:22px"><div class="act-head"><div><h2>'+L.actTitle+'</h2><p class="panel-intro">'+L.actIntro+'</p></div>'+
+    '<button class="btn '+(w?'btn-light':'btn-primary')+'" data-ctl="'+(w?'watch-off':'watch-on')+'">'+(w?L.ctlWatchOff:L.ctlWatchOn)+'</button></div>'+
+    '<p class="act-state '+(w?'on':'off')+'"><span class="dot"></span>'+(w?L.actWatchOn:L.actWatchOff)+'</p>'+
+    (st.sorting!=='idle'&&p&&p.total?'<p class="act-state on"><span class="dot"></span>'+sub(L.actSorting,{a:fn(p.done),b:fn(p.total)})+'</p>':'')+
+    '<ul class="act-list">'+items+'</ul><p class="legend"><a href="#/control">'+L.actMore+'</a></p></section>';
+}
+function viewHome(){
+  if(!docs.length&&!state.status)return emptyPanel(L.pageHomeTitle,state.server?L.startText:L.noServerText,false);
+  const s=stats();
+  const card=function(ic,t,n,note){return '<article class="metric"><div class="metric-top"><span class="metric-icon" aria-hidden="true">'+ic+'</span>'+t+'</div><div class="number">'+fn(n)+'</div><div class="metric-desc">'+note+'</div></article>'};
+  const recent=docs.slice(0,10).map(function(d){
+    return '<tr data-open="'+d.id+'"><td class="cell-title">'+statusBadge(d)+'<span class="sub">'+esc(d.title)+'</span></td><td class="cell-loc">'+locationCell(d)+'</td><td class="cell-loc">'+whyCell(d)+'</td><td>'+confBadge(d.conf)+'</td></tr>';
+  }).join('');
+  return '<section class="cards">'+card(IC.file,L.cardSorted,s.sorted,L.cardSortedNote)+card(IC.alert,L.cardReview,s.review+s.unsorted,L.cardReviewNote)+card(IC.copy,L.cardDup,s.dups,L.cardDupNote)+'</section>'+
+    activityPanel()+
+    (docs.length?'<section class="panel panel-flush activity"><div class="flush-head"><h2>'+L.recentTitle+'</h2><p class="panel-intro">'+L.recentIntro+'</p></div>'+
+    '<div class="table-wrap"><table class="t-recent"><colgroup><col style="width:24%"><col style="width:32%"><col style="width:32%"><col style="width:12%"></colgroup><thead><tr><th>'+L.thResult+'</th><th>'+L.thPlacedIn+'</th><th>'+L.thWhy+'</th><th>'+L.thConf+'</th></tr></thead><tbody>'+recent+'</tbody></table></div>'+
+    '<p class="legend"><span class="conf low">54%</span> '+L.legendNote+'</p></section>':'');
+}
+function viewDocuments(limit){
+  const shown=docs.slice(0,limit);
+  return '<section class="panel panel-flush"><div class="toolbar"><div class="toolbar-info">'+sub(L.showing,{a:fn(shown.length),b:fn(docs.length)})+'</div><div class="toolbar-hint">'+L.docsHint+'</div></div>'+
+    docTable(shown,true)+(shown.length<docs.length?'<div class="pager"><button class="btn btn-light" type="button" data-more>'+L.moreBtn+'</button></div>':'')+'</section>';
+}
+function viewReview(){
+  const list=docs.filter(function(d){return d.status==='review'||d.status==='unsorted'}).sort(function(a,b){return b.conf-a.conf});
+  if(!list.length)return emptyPanel(L.reviewEmptyTitle,L.reviewEmptyText,true);
+  return '<section class="panel panel-flush"><div class="toolbar"><div class="toolbar-info">'+sub(L.leftToReview,{n:fn(list.length),word:fileWord(list.length)})+'</div><div class="toolbar-hint">'+L.reviewHint+'</div></div>'+
+    docTable(list,true)+'<p class="legend">'+L.reviewLegend+'</p></section>';
+}
+function viewDuplicates(){
+  const list=docs.filter(function(d){return d.status==='duplicate'||d.r.similar_to});
+  if(!list.length)return emptyPanel(L.dupEmptyTitle,L.dupEmptyText,true);
+  const rows=list.map(function(d){
+    const other=d.status==='duplicate'?d.r.duplicate_of:((byId.get(d.r.similar_to)||{}).title||'');
+    return '<tr data-open="'+d.id+'"><td class="cell-title">'+esc(d.title)+'</td><td>'+(d.status==='duplicate'?L.dupExact:L.dupSimilar)+'</td><td>'+esc(other)+'</td><td class="cell-loc">'+locationCell(d)+'</td><td class="cell-date">'+fmtDate(d.date)+'</td></tr>';
+  }).join('');
+  return '<section class="panel panel-flush"><div class="toolbar"><div class="toolbar-info">'+sub(L.dupFound,{n:fn(list.length)})+'</div><div class="toolbar-hint">'+L.dupHint+'</div></div>'+
+    '<div class="table-wrap"><table class="t-wide"><colgroup><col style="width:26%"><col style="width:12%"><col style="width:26%"><col style="width:26%"><col style="width:10%"></colgroup><thead><tr><th>'+L.thDoc+'</th><th>'+L.thKind+'</th><th>'+L.thPair+'</th><th>'+L.thPlacedIn+'</th><th>'+L.thDate+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+function viewReports(){
+  const rep=state.report||{},sm=rep.summary||{},s=stats();
+  const card=function(ic,t,n,note){return '<article class="metric"><div class="metric-top"><span class="metric-icon" aria-hidden="true">'+ic+'</span>'+t+'</div><div class="number">'+n+'</div><div class="metric-desc">'+note+'</div></article>'};
+  const types=(rep.per_type||[]).slice().sort(function(a,b){return b.documents-a.documents});
+  const dist=(rep.per_district||[]).slice().sort(function(a,b){return b.documents-a.documents});
+  return resultsPanel()+'<section class="cards">'+card(IC.circle,L.repAvg,pctText(s.avgConf),L.repAvgNote)+card(IC.pin,L.repSites,fn(sm.sites_with_documents),sub(L.repSitesNote,{n:fn(sm.new_sites_to_confirm)}))+card(IC.cpu,L.repAi,fn(sm.ai_used),L.repAiNote)+'</section>'+
+    '<section class="panel"><h2>'+L.repTypesTitle+'</h2><p class="panel-intro">'+L.repTypesIntro+'</p>'+bars(types,'doc_type','documents',typeLabel)+'</section>'+
+    '<section class="panel" style="margin-top:18px"><h2>'+L.repDistTitle+'</h2><p class="panel-intro">'+L.repDistIntro+'</p>'+bars(dist,'district','documents')+'</section>';
+}
+function viewSearch(q){
+  const n=q.toLowerCase();
+  const found=docs.filter(function(d){return [d.title,d.site,typeLabel(d.type),d.path,d.why,d.r.district].join(' ').toLowerCase().indexOf(n)>=0});
+  if(!found.length)return emptyPanel(L.searchEmptyTitle,L.searchEmptyText,true);
+  const shown=found.slice(0,150);
+  return '<section class="panel panel-flush"><div class="toolbar"><div class="toolbar-info">'+sub(L.searchFound,{n:fn(found.length)})+(found.length>shown.length?' · '+sub(L.searchFirst,{n:shown.length}):'')+'</div><div class="toolbar-hint">'+L.searchHint+'</div></div>'+docTable(shown,true)+'</section>';
+}
+function viewControl(){
+  const st=state.status;
+  if(!st)return emptyPanel(L.noServerTitle,L.noServerText,false);
+  const ok=function(b,t){return '<span class="status '+(b?'ok':'review')+'">'+t+'</span>'};
+  const ai=st.ai.running?(st.ai.model_installed?ok(true,sub(L.ctlAiOk,{m:st.ai.model})):ok(false,sub(L.ctlAiNoModel,{m:st.ai.model}))):ok(false,L.ctlAiOff);
+  const line=function(lab,val){return '<div class="detail-row"><span class="detail-label">'+lab+'</span><span class="detail-value">'+val+'</span></div>'};
+  const w=st.watcher.running;
+  const log=function(title,lines,id){return '<h3 style="margin:14px 0 6px;font-size:17px">'+title+'</h3><pre class="logbox" id="'+id+'">'+esc((lines&&lines.length?lines:[L.ctlLogEmpty]).join('\n'))+'</pre>'};
+  return '<section class="two-col ctl-grid">'+
+    '<article class="panel"><h2>'+L.ctlSystem+'</h2><div class="detail-list">'+
+      line(L.ctlAi,ai)+line(L.ctlOcr,ok(st.tools.ocr,st.tools.ocr?L.ctlOk:L.ctlMissing))+
+      line(L.ctlLo,ok(st.tools.libreoffice,st.tools.libreoffice?L.ctlOk:L.ctlMissing))+line(L.ctlZip,ok(st.tools.sevenzip,st.tools.sevenzip?L.ctlOk:L.ctlMissing))+
+      line(L.ctlReg,'<strong>'+fn(st.register_sites)+'</strong>')+'</div>'+
+      '<div class="btn-line"><button class="btn btn-light" data-ctl="selftest">'+L.ctlSelftest+'</button></div></article>'+
+    '<article class="panel"><h2>'+L.ctlInbox+'</h2><p class="panel-intro">'+L.ctlInboxText+'</p>'+
+      '<p style="margin:0 0 12px">'+ok(w,w?L.ctlWatchRunning:L.ctlWatchStopped)+'</p>'+
+      '<div class="btn-line"><button class="btn btn-primary" data-ctl="'+(w?'watch-off':'watch-on')+'">'+(w?L.ctlWatchOff:L.ctlWatchOn)+'</button>'+
+      '<button class="btn btn-light" data-ctl="open-inbox">'+L.ctlOpenInbox+'</button></div></article>'+
+    '<article class="panel"><h2>'+L.ctlArchive+'</h2><div class="btn-line">'+
+      '<button class="btn btn-light" data-ctl="open-archive">'+L.ctlOpenArchive+'</button>'+
+      '<a class="btn btn-light" href="/preview" target="_blank" rel="noopener">'+L.ctlPreview+'</a>'+
+      '<button class="btn btn-light" data-ctl="rebuild">'+L.ctlRebuild+'</button>'+
+      '<button class="btn btn-light" data-ctl="fix-districts">'+L.ctlFixDistricts+'</button></div></article>'+
+    '<article class="panel"><h2>'+L.ctlRegister+'</h2><p class="panel-intro">'+L.ctlRegText+'</p>'+
+      '<label class="check"><input type="checkbox" id="regFresh"> '+L.ctlRegFresh+'</label>'+
+      '<div class="btn-line"><button class="btn btn-primary" data-ctl="register">'+L.ctlRegPick+'</button></div></article>'+
+    '<article class="panel"><h2>'+L.ctlLog+'</h2>'+log(L.ctlLogSort,st.sort.log,'logSort')+log(L.ctlLogWatch,st.watcher.log,'logWatch')+log(L.ctlLogTask,st.task.log,'logTask')+'</article>'+
+  '</section>';
+}
+
+/* ---------------- routing & render ---------------- */
+function parseRoute(){let h=(location.hash||'#/').replace(/^#\/?/,'');const qi=h.indexOf('?');const p=(qi>=0?h.slice(0,qi):h).replace(/\/+$/,'')||'home';return {path:p,params:new URLSearchParams(qi>=0?h.slice(qi+1):'')}}
+function setNav(path){document.querySelectorAll('.nav-link').forEach(function(a){const on=a.getAttribute('data-nav')===path;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function setBadges(){const s=stats();const v={review:s.review+s.unsorted,duplicates:s.dups};document.querySelectorAll('[data-badge]').forEach(function(el){const x=v[el.getAttribute('data-badge')];el.textContent=fn(x);el.hidden=!x})}
+function applyStatic(){
+  document.querySelectorAll('[data-i18n]').forEach(function(el){const k=el.getAttribute('data-i18n');if(L[k]!==undefined)el.textContent=L[k]});
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){const k=el.getAttribute('data-i18n-ph');if(L[k]!==undefined)el.setAttribute('placeholder',L[k])});
+  document.querySelectorAll('[data-i18n-aria]').forEach(function(el){const k=el.getAttribute('data-i18n-aria');if(L[k]!==undefined)el.setAttribute('aria-label',L[k])});
+  document.querySelectorAll('.lang-btn').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===lang?'true':'false')});
+  document.documentElement.lang=lang;document.title=L.docTitle;updateSortUI();
+}
+function refreshScrollHints(){document.querySelectorAll('.table-wrap').forEach(function(w){const h=w.nextElementSibling;if(h&&h.classList&&h.classList.contains('scroll-hint'))h.hidden=!(w.scrollWidth-w.clientWidth>8)})}
+function render(keepScroll){
+  const route=parseRoute(),path=route.path;let html='',title='',subt='';
+  if(path!=='documents')state.limit=50;
+  if(!state.server){html=emptyPanel(L.noServerTitle,L.noServerText,false);title=L.noServerTitle;}
+  else switch(path){
+    case 'home':html=viewHome();title=L.pageHomeTitle;subt=L.pageHomeSub;break;
+    case 'documents':html=viewDocuments(state.limit);title=L.pageDocumentsTitle;subt=sub(L.pageDocumentsSub,{n:fn(docs.length)});break;
+    case 'review':html=viewReview();title=L.pageReviewTitle;subt=L.pageReviewSub;break;
+    case 'duplicates':html=viewDuplicates();title=L.pageDupTitle;subt=L.pageDupSub;break;
+    case 'reports':html=viewReports();title=L.pageReportsTitle;subt=L.pageReportsSub;break;
+    case 'control':html=viewControl();title=L.pageControlTitle;subt=L.pageControlSub;break;
+    case 'search':{const q=(route.params.get('q')||'').trim();title=L.pageSearchTitle;subt=q?sub(L.searchSubQuery,{q:q}):L.searchSubEmpty;
+      html=q?viewSearch(q):emptyPanel(L.searchPromptTitle,L.searchPromptText,false);const i=document.getElementById('searchInput');if(i&&document.activeElement!==i)i.value=q;break;}
+    default:title=L.notFoundTitle;subt=L.notFoundSub;html=emptyPanel(L.notFoundTitle,L.notFoundText,true);
+  }
+  document.getElementById('sortControls').style.display=(path==='control'&&state.server)?'':'none';
+  document.getElementById('pageTitle').textContent=title;
+  document.getElementById('pageSubtitle').textContent=subt;
+  const y=window.scrollY,logPos={};
+  document.querySelectorAll('.logbox[id]').forEach(function(el){logPos[el.id]={top:el.scrollTop,atEnd:el.scrollHeight-el.scrollTop-el.clientHeight<24}});
+  document.getElementById('view').innerHTML=html;
+  document.querySelectorAll('.logbox[id]').forEach(function(el){const p=logPos[el.id];el.scrollTop=(!p||p.atEnd)?el.scrollHeight:p.top});
+  setNav(path);setBadges();applyStatic();refreshScrollHints();
+  window.scrollTo({top:keepScroll?y:0,behavior:'auto'});
+}
+
+/* ---------------- modal ---------------- */
+const backdrop=document.getElementById('modalBackdrop'),modalTitle=document.getElementById('modalTitle'),modalBody=document.getElementById('modalBody'),modalActions=document.getElementById('modalActions');
+function openModal(t,b,a){modalTitle.textContent=t;modalBody.innerHTML=b;modalActions.innerHTML=a;backdrop.classList.add('show');document.body.classList.add('modal-open');const p=backdrop.querySelector('.modal');if(p)p.focus()}
+function closeModal(){backdrop.classList.remove('show');document.body.classList.remove('modal-open')}
+function detailHTML(d){
+  const r=d.r,row=function(l,v){return v?'<div class="detail-row"><span class="detail-label">'+l+'</span><span class="detail-value">'+v+'</span></div>':''};
+  return '<div class="detail-list">'+row(L.lblDoc,esc(d.title))+row(L.lblSite,esc(d.site))+row(L.lblType,esc(typeLabel(d.type)))+
+    row(L.lblConf,confBadge(d.conf))+row(L.thPlacedIn,'<a href="javascript:void(0)" data-copy-path="'+esc(d.file||d.path)+'" class="title-btn">'+esc(d.path)+'</a>')+
+    row(L.thWhy,esc(d.why))+row(L.lblSecond,r.second_site_name?esc(r.second_site_name)+' ('+Math.round((r.second_score||0)*100)+'%)':'')+
+    row(L.lblSummary,esc(r.summary||''))+row(L.lblFrom,esc(r.original_path||''))+row(L.lblAdded,fmtDate(d.date)+', '+fmtTime(d.date))+'</div>';
+}
+function fileButtons(d){
+  return '<button class="btn btn-light" type="button" data-act="close">'+L.btnClose+'</button>'+
+    (d.file?'<button class="btn btn-light" type="button" data-act="locate" data-id="'+d.id+'">'+L.btnLocate+'</button><button class="btn btn-light" type="button" data-act="openfile" data-id="'+d.id+'">'+L.btnOpenFile+'</button>':'');
+}
+function opts(list,sel){return list.map(function(x){return '<option value="'+esc(x.folder||x)+'"'+((x.folder||x)===sel?' selected':'')+'>'+esc(x.folder?typeLabel(x.folder):x)+'</option>'}).join('')}
+function openDoc(d){
+  const editable=['documents','review','search'].indexOf(parseRoute().path)>=0;
+  if(editable&&d.status!=='duplicate')return openReview(d);
+  openModal(L.dlgDocTitle,detailHTML(d)+
+    (editable&&d.human?'<div class="btn-line"><button class="btn btn-light" data-rv="undo" data-id="'+d.id+'">'+L.btnUndo+'</button></div>':'')+
+    (!editable?'<p class="modal-hint">'+L.refileHint+'</p>':''),
+    fileButtons(d)+(!editable&&d.status!=='duplicate'?'<a class="btn btn-primary" href="#/search?q='+encodeURIComponent(d.title)+'" data-act="close">'+L.btnGoDocs+'</a>':''));
+}
+function openReview(d){
+  const c=state.cats||{site_doc_types:[],admin_categories:[],districts:[]},r=d.r;
+  const dt='<label class="fld">'+L.rvDocType+'<select id="rvType">'+opts(c.site_doc_types,r.doc_type||'99_Other')+'</select></label>';
+  const sugg=r.site_id?'<div class="rv-box"><h3>'+L.rvSuggested+'</h3><p>'+esc(r.site_name)+' '+confBadge(d.conf)+'</p><button class="btn btn-primary" data-rv="site" data-site="'+esc(r.site_id)+'">'+esc(sub(L.rvAccept,{site:r.site_name}))+'</button></div>':'';
+  const undo=d.human?'<div class="btn-line"><button class="btn btn-light" data-rv="undo" data-id="'+d.id+'">'+L.btnUndo+'</button></div>':'';
+  openModal(d.status==='sorted'?L.dlgRefileTitle:L.dlgReviewTitle,detailHTML(d)+undo+dt+sugg+
+    '<div class="rv-box"><h3>'+L.rvOtherSite+'</h3><div class="rv-search"><input id="rvQ" type="search" placeholder="'+L.rvSearchPh+'"><button class="btn btn-light" data-rv="find">'+L.rvFind+'</button></div><div id="rvHits"></div></div>'+
+    '<div class="rv-box"><h3>'+L.rvNewSite+'</h3><label class="fld">'+L.rvNewName+'<input id="rvNewName"></label><label class="fld">'+L.rvNewAddr+'<input id="rvNewAddr"></label>'+
+      '<label class="fld">'+L.rvNewDistrict+'<select id="rvNewDist"><option value=""></option>'+opts(c.districts,r.district||'')+'</select></label><button class="btn btn-light" data-rv="new">'+L.rvCreate+'</button></div>'+
+    '<div class="rv-box"><h3>'+L.rvAdmin+'</h3><label class="fld"><select id="rvAdmin">'+opts(c.admin_categories,r.admin_category||'Other_Administrative')+'</select></label><label class="fld">'+L.rvPerson+'<input id="rvPerson" value="'+esc(r.person||'')+'"></label><button class="btn btn-light" data-rv="admin">'+L.rvAdminBtn+'</button></div>'+
+    '<div class="rv-box"><h3>'+L.rvDistrict+'</h3><label class="fld"><select id="rvDist">'+opts(c.districts,r.district||'')+'</select></label><button class="btn btn-light" data-rv="district">'+L.rvDistrictBtn+'</button></div>',
+    fileButtons(d));
+  modalBody.setAttribute('data-id',d.id);
+}
+function doReview(body){
+  api('/api/review',body).then(function(res){closeModal();showToast(sub(L.rvDone,{dest:res.dest}));loadReport(true);})
+    .catch(function(e){showToast(L.toastFailed+e.message)});
+}
+modalBody.addEventListener('click',function(e){
+  const b=e.target.closest('[data-rv]');if(!b)return;
+  const id=Number(modalBody.getAttribute('data-id')||b.getAttribute('data-id'));
+  const type=(document.getElementById('rvType')||{}).value;
+  const k=b.getAttribute('data-rv');
+  if(k==='site')return doReview({id:id,how:'site',site_id:b.getAttribute('data-site'),doc_type:type});
+  if(k==='undo')return doReview({id:Number(b.getAttribute('data-id')),how:'undo'});
+  if(k==='find'){
+    const q=document.getElementById('rvQ').value.trim();if(!q)return;
+    api('/api/sites?q='+encodeURIComponent(q)).then(function(list){
+      document.getElementById('rvHits').innerHTML=list.length?list.map(function(s){return '<button class="btn-row hit" data-rv="site" data-site="'+esc(s.site_id)+'">'+esc(s.label)+(s.district?' · '+esc(s.district):'')+'</button>'}).join(''):'<p class="panel-intro">'+L.rvNoSites+'</p>';
+    }).catch(function(e){showToast(L.toastFailed+e.message)});
+    return;
+  }
+  if(k==='new'){const n=document.getElementById('rvNewName').value.trim();if(!n)return document.getElementById('rvNewName').focus();
+    return doReview({id:id,how:'new_site',name:n,address:document.getElementById('rvNewAddr').value.trim(),district:document.getElementById('rvNewDist').value,doc_type:type});}
+  if(k==='admin')return doReview({id:id,how:'admin',category:document.getElementById('rvAdmin').value,person:document.getElementById('rvPerson').value.trim()});
+  if(k==='district')return doReview({id:id,how:'district',district:document.getElementById('rvDist').value,doc_type:type});
+});
+modalBody.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='rvQ'){e.preventDefault();modalBody.querySelector('[data-rv="find"]').click()}});
+
+/* ---------------- toast & clipboard ---------------- */
+const toast=document.getElementById('toast');let toastTimer=null;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},4500)}
+function copyPath(p){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){showToast(L.copiedToast)}).catch(function(){showToast(L.copyFailed+p)})}else showToast(L.copyFailed+p)}
+
+/* ---------------- sorting controls ---------------- */
+const sortStatusEl=document.getElementById('sortStatus'),btnStart=document.getElementById('btnStartSort'),btnPause=document.getElementById('btnPauseSort'),btnResume=document.getElementById('btnResumeSort'),btnStop=document.getElementById('btnStopSort'),progEl=document.getElementById('sortProgress');
+function updateSortUI(){
+  btnStart.textContent=L.btnStartSort;btnPause.textContent=L.btnPauseSort;btnResume.textContent=L.btnResumeSort;btnStop.textContent=L.btnStopSort;
+  const st=state.status,mode=st?st.sorting:'idle';
+  sortStatusEl.className='sort-status '+mode;
+  sortStatusEl.textContent=mode==='running'?L.sortRunning:(mode==='paused'?L.sortPaused:L.sortIdle);
+  btnStart.style.display=mode==='idle'?'inline-flex':'none';
+  btnPause.style.display=mode==='running'?'inline-flex':'none';
+  btnResume.style.display=mode==='paused'?'inline-flex':'none';
+  btnStop.style.display=mode==='idle'?'none':'inline-flex';
+  const p=st&&st.progress;
+  if(p&&mode!=='idle'&&p.total){progEl.hidden=false;progEl.innerHTML='<div class="track"><div class="fill teal" style="width:'+(p.done/p.total*100).toFixed(1)+'%"></div></div><span>'+sub(L.progressOf,{a:fn(p.done),b:fn(p.total)})+'</span>';}
+  else progEl.hidden=true;
+  [btnStart,btnPause,btnResume,btnStop].forEach(function(b){b.disabled=!state.server});
+}
+btnStart.addEventListener('click',function(){
+  openModal(L.dlgStartTitle,'<p>'+L.startText+'</p><div class="rv-search"><input id="srcPath" placeholder="'+esc(L.startPathPh)+'"><button class="btn btn-light" type="button" id="srcPick">'+L.startPick+'</button></div>'+
+    '<label class="check"><input type="checkbox" id="srcNoAi"> '+L.startNoAi+'</label>',
+    '<button class="btn btn-light" type="button" data-act="close">'+L.btnClose+'</button><button class="btn btn-primary" type="button" id="srcGo">'+L.startGo+'</button>');
+  document.getElementById('srcPick').onclick=function(){api('/api/pick',{kind:'folder',title:L.dlgStartTitle}).then(function(r){if(r.path)document.getElementById('srcPath').value=r.path;else if(r.error)showToast(r.error)})};
+  document.getElementById('srcGo').onclick=function(){
+    const src=document.getElementById('srcPath').value.trim();if(!src)return document.getElementById('srcPath').focus();
+    api('/api/sort/start',{source:src,no_ai:document.getElementById('srcNoAi').checked}).then(function(r){closeModal();showToast(r.ok?L.toastSortStarted:r.message);pollStatus()}).catch(function(e){showToast(L.toastFailed+e.message)});
+  };
+});
+btnPause.addEventListener('click',function(){api('/api/sort/pause',{}).then(function(){showToast(L.toastSortPaused);pollStatus()})});
+btnResume.addEventListener('click',function(){api('/api/sort/resume',{}).then(function(){showToast(L.toastSortResumed);pollStatus()})});
+btnStop.addEventListener('click',function(){api('/api/sort/stop',{}).then(function(){showToast(L.toastSortStopped);pollStatus()})});
+
+/* ---------------- control centre buttons ---------------- */
+function ctl(k){
+  const P=state.status&&state.status.paths;
+  const done=function(){showToast(L.toastStarted);setTimeout(pollStatus,800)},fail=function(e){showToast(L.toastFailed+e.message)};
+  if(k==='watch-on')return api('/api/watcher/start',{}).then(done,fail);
+  if(k==='watch-off')return api('/api/watcher/stop',{}).then(done,fail);
+  if(k==='open-inbox')return api('/api/open',{path:P.inbox}).catch(fail);
+  if(k==='open-archive')return api('/api/open',{path:P.archive}).catch(fail);
+  if(k==='rebuild')return api('/api/reports/rebuild',{}).then(done,fail);
+  if(k==='fix-districts')return api('/api/districts/fix',{}).then(done,fail);
+  if(k==='selftest')return api('/api/selftest',{}).then(done,fail);
+  if(k==='register')return api('/api/pick',{kind:'file',title:L.ctlRegister}).then(function(r){
+    if(!r.path)return;return api('/api/register/import',{file:r.path,fresh:document.getElementById('regFresh').checked}).then(done);
+  }).catch(fail);
+}
+
+/* ---------------- global clicks ---------------- */
+document.addEventListener('click',function(e){
+  const nav=e.target.closest('.nav-link');
+  if(nav){e.preventDefault();const h=nav.getAttribute('href');if(location.hash!==h)location.hash=h;else render();return}
+  const lb=e.target.closest('.lang-btn');if(lb){setLang(lb.getAttribute('data-lang'));return}
+  const cp=e.target.closest('[data-copy-path]');if(cp){e.preventDefault();e.stopPropagation();copyPath(cp.getAttribute('data-copy-path'));return}
+  const c=e.target.closest('[data-ctl]');if(c){ctl(c.getAttribute('data-ctl'));return}
+  if(e.target.closest('.modal'))return;
+  const ob=e.target.closest('[data-open]');if(ob){const d=byId.get(Number(ob.getAttribute('data-open')));if(d)openDoc(d);return}
+  const mb=e.target.closest('[data-more]');if(mb){state.limit+=50;render(true);return}
+});
+modalActions.addEventListener('click',function(e){
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.getAttribute('data-act'),d=byId.get(Number(b.getAttribute('data-id')));
+  if(act==='close')return closeModal();
+  if((act==='locate'||act==='openfile')&&d)api('/api/open',{path:d.file,select:act==='locate'}).catch(function(e){showToast(L.toastFailed+e.message)});
+});
+backdrop.addEventListener('click',function(e){if(e.target===backdrop)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+document.getElementById('searchForm').addEventListener('submit',function(e){
+  e.preventDefault();const i=document.getElementById('searchInput'),q=(i.value||'').trim();
+  if(!q){showToast(L.searchEmptyToast);i.focus();return}
+  const t='#/search?q='+encodeURIComponent(q);if(location.hash===t)render();else location.hash=t;
+});
+window.addEventListener('hashchange',function(){closeModal();render()});
+window.addEventListener('resize',refreshScrollHints);
+
+function setLang(n){if(n!=='ru'&&n!=='en')return;lang=n;L=STR[n];numFmt=new Intl.NumberFormat(n==='ru'?'ru-RU':'en-US');decSep=n==='ru'?',':'.';
+  docs=(state.report&&state.report.records||[]).map(toDoc);byId=new Map(docs.map(function(d){return [d.id,d]}));
+  try{localStorage.setItem('heritage-lang',n)}catch(e){}closeModal();render(true)}
+
+/* ---------------- live updates ---------------- */
+function pollStatus(){
+  if(!state.server)return;
+  api('/api/status').then(function(st){
+    const changed=st.report_time!==state.reportTime;
+    state.status=st;state.reportTime=st.report_time;updateSortUI();
+    if(changed)loadReport(false);
+    else if(['control','home'].indexOf(parseRoute().path)>=0&&!busy())render(true);
+  }).catch(function(){state.status=null;updateSortUI()});
+}
+
+try{const s=localStorage.getItem('heritage-lang');if(s==='en'||s==='ru'){lang=s;L=STR[s];numFmt=new Intl.NumberFormat(s==='ru'?'ru-RU':'en-US');decSep=s==='ru'?',':'.'}}catch(e){}
+applyStatic();render();
+if(state.server){
+  api('/api/categories').then(function(c){state.cats=c}).catch(function(){});
+  loadReport(true);pollStatus();setInterval(pollStatus,3000);
+}
+})();
+</script>
+
+</body>
+</html>

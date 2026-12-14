@@ -1,0 +1,18 @@
+paths:
+  archive: output_test/Archive
+  inbox: output_test/Inbox
+  work: output_test/_work
+  cache: output_test/_cache
+  preview: output_test/Structure_Preview
+  database: output_test/heritage.db
+  sites_file: tests/test_sites.csv     # the tests use their own small register, never data/sites.csv
+ai: {backend: none, model: qwen3.5:9b, ollama_url: "http://localhost:11434", koboldcpp_url: "http://localhost:5001", timeout_seconds: 60, max_text_chars: 3500, use_for: unresolved, classify_unknown_folders: true}
+text: {max_pdf_pages: 5, libreoffice: "", sevenzip: "", read_text_for_type: true}
+ocr: {engine: paddle, lang: ru, max_pages: 2}
+thresholds: {auto: 0.80, review: 0.50, margin: 0.15, new_site_min_confidence: 0.70}
+behaviour: {bulk_mode: copy, inbox_mode: move, multi_site: copy, create_new_sites: true, settlement_level: false, photo_set_min_share: 0.8, photo_set_min_files: 3, near_duplicate_distance: 5}
+names: {administrative: _Administrative, review: _Review, unsorted: _Unsorted, duplicates: _Duplicates, district_general: _District_General, unknown_district: _District_Unknown, photos: 08_Photos}
+stopwords: [церковь, церкви, храм, собор, часовня, дом, здание, на, в, и, по, о, об, от, для, с, улица, ул, район, church, cathedral, chapel, house, building, of, the, and, for, st, saint, district, region, oblast, скан, scan, копия, copy, новая, папка, new, folder, документ, document, doc, file, файл, img, image, photo, фото]
+junk_patterns: ["~$*", "Thumbs.db", "desktop.ini", ".DS_Store", "*.tmp", "*.crdownload", "*.part"]
+use_polling: false
+region: regions/novgorod

@@ -1,0 +1,24 @@
+# --- never commit client data ---
+output/
+output_*/
+cache/
+test_archive/
+registers/*
+!registers/_put_register_files_here.txt
+data/sites.csv.bak
+eval_sample*.csv
+*.db
+*.log
+
+# --- Python / tools ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.vscode/
+*.egg-info/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

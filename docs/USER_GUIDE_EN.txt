@@ -1,0 +1,119 @@
+HERITAGE SORTER - HOW TO RUN IT ON A NEW COMPUTER
+=================================================
+(Russian version: USER_GUIDE_RU.txt)
+
+The program sorts the inspectorate's archive into folders:
+District / Village or town / Heritage site / Document type.
+Everything runs on this computer. No document is sent to the internet.
+The internet is needed ONLY ONCE, for the installation in steps 1 and 2.
+
+Computer: Windows 10 or 11, 16 GB RAM recommended (8 GB works, slower),
+about 20 GB free disk space plus space for the sorted archive.
+
+
+STEP 1 - Install 4 programs (once)
+----------------------------------
+1. Python 3.12   ->  https://www.python.org/downloads/
+   IMPORTANT: on the first screen tick "Add python.exe to PATH", then "Install Now".
+2. Ollama (the local AI)  ->  https://ollama.com/download   (install, nothing else to do)
+3. LibreOffice   ->  https://www.libreoffice.org   (reads old .doc and .xls files)
+4. 7-Zip         ->  https://www.7-zip.org          (opens .rar and .7z archives)
+Install LibreOffice and 7-Zip in their normal place (C:\Program Files\...).
+
+
+STEP 2 - Copy the program and set it up (once, 20-40 minutes)
+-------------------------------------------------------------
+1. Copy the whole "HeritageSorter" folder to a SHORT path, for example:
+       C:\HeritageSorter
+   (Not the Desktop: very long paths can cause problems in Windows.)
+2. Double-click  1_setup.bat
+   It installs everything, downloads the AI model, and tests the program.
+3. Wait until the window says "44/44 checks passed". Press any key to close it.
+   If it shows an error, see "PROBLEMS" at the end.
+
+
+STEP 3 - The list of heritage sites (register)
+----------------------------------------------
+The file data\sites.csv holds the official list of heritage sites.
+- If it is already filled (it has many lines), skip this step.
+- If it is empty: put the register Excel files (for example
+  "Региональные ОКН 1678.xlsx" and "Выявленные ОКН 634.xlsx") into the folder
+  "registers", then double-click  0_import_registers.bat
+
+
+THE EASY WAY (after steps 1-3): one program window
+---------------------------------------------------
+Double-click  Start_Heritage_Archive.bat
+A page opens in the browser (Russian or English). Keep the black window open.
+Everything below can be done from that page with buttons:
+- "Начать сортировку / Start sorting"  - choose the archive copy (step 4)
+- "Управление / Control centre"        - turn the Inbox watcher on, open folders,
+                                          import the register, check the system (step 5)
+- "Файлы на проверку / Files to review" - file unsure documents with a click (step 6)
+- Pause, Resume and Stop buttons, a live progress bar and the reason for every file.
+The .bat files in steps 4-6 do the same things, if you prefer them.
+
+
+STEP 4 - Sort the old archive (once, best overnight)
+----------------------------------------------------
+1. Make a COPY of the archive (for example D:\Archive_copy). The program never
+   changes the originals, but always work on a copy.
+2. Double-click  6_sort_archive.bat
+3. When it asks "Folder to sort", type the path of the copy (or drag the folder
+   into the window) and press Enter.
+4. Leave the computer on. The window shows progress like [385/5034].
+   Clear files take about 1 second; hard files about 30 seconds (the AI reads them).
+5. Results:
+   - Sorted archive:  output\Archive
+   - Dashboard (open in a browser):  output\dashboard.html
+     It shows where every file went, the reason and how sure the program is.
+
+To PAUSE: double-click pause_sorting.bat. To CONTINUE: resume_sorting.bat.
+If the computer was switched off: run 6_sort_archive.bat again with the same
+folder. It skips what is already done and continues.
+
+
+STEP 5 - Every day: new documents
+---------------------------------
+1. Double-click  7_start_inbox_watcher.bat  and keep its window open.
+2. Drop new files, or whole folders, into  output\Inbox
+3. They are sorted automatically into output\Archive within seconds
+   (about 30 seconds if the AI needs to read them).
+
+
+STEP 6 - Check the unsure files
+-------------------------------
+Some files go to  _Review  (the program is not sure) or  _Unsorted  (no clue).
+1. In the program page open "Files to review".
+2. For each file choose the right site or category and click to file it.
+   The program remembers your choices and learns from them.
+Do NOT move files inside output\Archive by hand - always use the review screen,
+so the program's records stay correct.
+
+
+WHAT THE FOLDERS IN output\Archive MEAN
+--------------------------------------
+<District>\<Village>\<Site>\  documents about one heritage site, by type (01 ... 11, 99)
+<District>\_District_General  about the district, not one site
+_Administrative               office papers: staff, letters, orders, lists, templates
+_Review                       the program is not sure - a person checks
+_Unsorted                     no clue found (posters, adverts etc. are in _Not_related)
+_Duplicates                   exact copies - kept, never deleted
+_District_Unknown             site found, but its district is not known yet
+A site name ending in [NEW] is not in the register yet - confirm it in the review screen.
+
+
+PROBLEMS
+--------
+- "python is not recognized": reinstall Python 3.12 and tick "Add python.exe to PATH".
+- The window looks frozen: click inside it and press Esc once (Windows selection mode).
+- "AI not reachable" / the AI is never used: open the Ollama app from the Start menu,
+  then run 3_test_ai.bat - it should say "Looks right!".
+- Very slow on an 8 GB computer: normal for hard files. Leave it overnight.
+- To sort everything again from the beginning: close all program windows, delete the
+  folder "output". Do NOT delete the folder "cache" (it keeps the AI's answers, so a
+  second sort is much faster).
+- Files with very long names are shortened automatically (a code like ~62800 is added).
+  The full original name is shown in the dashboard.
+
+Contact (developer): Mawande Mbatha

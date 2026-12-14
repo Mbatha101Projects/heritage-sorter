@@ -1,0 +1,17 @@
+# Core
+watchdog
+pyyaml
+requests
+python-docx
+openpyxl
+pandas
+pillow
+pymupdf
+rapidfuzz
+xlrd
+reportlab           # only for the self-tests
+# Optional: iPhone .heic photos
+pillow-heif
+# OCR (install separately if not done yet - large download):
+#   python -m pip install paddlepaddle==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+#   python -m pip install paddleocr

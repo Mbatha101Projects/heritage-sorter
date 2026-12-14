@@ -1,0 +1,20 @@
+# Region pack template - copy this folder to regions/<your-region>/ and fill it in.
+# Then set  region: regions/<your-region>  in config.yaml.
+
+name: Example Region                      # "a district of Example Region" (AI prompt)
+organisation: Example Region heritage protection inspectorate
+organisation_local: ""                    # the organisation's name in the documents' language
+register_region: ""                       # region name as written in the register export (filter)
+register_number_prefix: ""                # register numbers of this region start with this
+
+city: ""                                  # main city with its own folder (optional)
+city_district: ""                         # a district named after that city (optional)
+city_district_pattern: ""                 # regex that means "the district, not the city"
+
+abbreviations: []                         # - ['regex', 'full form']
+ignore_phrases: []                        # the organisation's own address, region name...
+generic_place_words: []                   # words too common in addresses to tell places apart
+
+# districts.csv     district,short,centre,aliases      e.g.  Печорский район,Печорский,Печоры,Pechorsky
+# settlements.csv   settlement,district                e.g.  Изборск,Печорский район
+# streets.csv       street,settlement                  e.g.  Советская,Псков

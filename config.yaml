@@ -1,0 +1,80 @@
+# =====================================================================
+#  Heritage Sorter v2 - settings
+#  Change paths to your own folders. Relative paths are relative to
+#  this program folder. Use forward slashes, e.g. D:/Heritage/Archive
+# =====================================================================
+
+paths:
+  archive: output/Archive            # the NEW organised archive (created automatically)
+  inbox: output/Inbox                # drop new files/folders here (watch.py)
+  work: output/_work                 # temporary files: unpacked archives
+  cache: cache                       # AI answers + OCR text, kept when you delete output
+  preview: output/Structure_Preview  # illustrated folder structure for the client
+  database: output/heritage.db       # the system's "notebook" (decision log)
+  sites_file: data/sites.csv         # the site register (import_register.py fills it)
+
+region: regions/novgorod             # region pack: districts, towns, streets, abbreviations (see regions/README.md)
+
+# ---------------- Local AI (nothing leaves the computer) ----------------
+ai:
+  backend: ollama                    # ollama | koboldcpp | none
+  model: qwen3.5:9b                  # use qwen3.5:4b on 8 GB RAM laptops
+  ollama_url: http://localhost:11434
+  koboldcpp_url: http://localhost:5001
+  timeout_seconds: 180
+  max_text_chars: 3500               # how much document text the AI reads
+  use_for: unresolved                # unresolved = only when rules are unsure | always
+  classify_unknown_folders: true     # let the AI guess roles of folders the rules can't
+
+# ---------------- Reading files ----------------
+text:
+  max_pdf_pages: 5                   # pages read from text PDFs
+  libreoffice: "C:/Program Files/LibreOffice/program/soffice.exe"   # for .doc .rtf .odt .xls
+  sevenzip: "C:/Program Files/7-Zip/7z.exe"                         # for .rar .7z archives
+  read_text_for_type: true           # read the file if the type can't be told from the name
+
+ocr:
+  engine: paddle                     # paddle | tesseract | none
+  lang: ru
+  max_pages: 2                       # scanned PDF pages to OCR (first pages hold the key info)
+
+# ---------------- Decisions ----------------
+thresholds:
+  auto: 0.80                         # at/above: filed automatically
+  review: 0.50                       # between review and auto: a person checks it
+  margin: 0.15                       # best site must beat the 2nd by this much
+  new_site_min_confidence: 0.70      # AI confidence needed to create a NEW site folder
+  list_min_sites: 5                  # a document naming 5+ different sites is a list/register
+
+behaviour:
+  bulk_mode: copy                    # bulk runs COPY from the source (originals untouched)
+  inbox_mode: move                   # Inbox files are MOVED into the archive
+  multi_site: copy                   # copy | primary_only  (reports about several sites)
+  create_new_sites: true             # create folders for sites not in the register
+  settlement_level: true             # District / Village or town / Site  (false = District / Site)
+  letters_are_correspondence: true   # official letters (на №, Уважаемый, signed by the head) -> Correspondence
+  photo_set_min_share: 0.8           # folder = photo set if >= 80% of files are images
+  photo_set_min_files: 3
+  near_duplicate_distance: 5         # image similarity (0 = identical); lower = stricter
+
+# ---------------- Folder names in the new archive ----------------
+names:
+  administrative: _Administrative
+  review: _Review
+  unsorted: _Unsorted
+  not_related: _Not_related           # inside _Unsorted: posters, adverts, slides... not heritage work
+  duplicates: _Duplicates
+  district_general: _District_General
+  unknown_district: _District_Unknown
+  photos: 08_Photos
+
+# Words that appear in many names and must not decide a match
+stopwords: [церковь, церкви, храм, собор, часовня, дом, здание, на, в, и, по, о, об, от, для, с, улица, ул, район,
+            church, cathedral, chapel, house, building, of, the, and, for, st, saint, district, region, oblast,
+            скан, scan, копия, copy, новая, папка, new, folder, документ, document, doc, file, файл, img, image, photo, фото]
+
+# Files that are never sorted (Office lock files, system files)
+junk_patterns: ["~$*", "Thumbs.db", "desktop.ini", ".DS_Store", "*.tmp", "*.crdownload", "*.part"]
+
+# Set to true if the Inbox is on a network/shared drive (more reliable there)
+use_polling: false

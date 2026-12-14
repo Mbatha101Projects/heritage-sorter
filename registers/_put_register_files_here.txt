@@ -1,0 +1,5 @@
+Put the heritage register files here (Excel .xlsx / .xls, CSV or PDF),
+for example "Региональные ОКН 1678.xlsx" and "Выявленные ОКН 634.xlsx".
+Then double-click 0_import_registers.bat in the main folder.
+
+Положите сюда файлы реестра (Excel, CSV или PDF) и запустите 0_import_registers.bat.

@@ -1,0 +1,105 @@
+# =====================================================================
+#  Categories used to build folders. Edit freely: no code changes needed.
+#  folder:   folder name created in the archive
+#  label:    plain description (shown in the UI and structure preview)
+#  keywords: word STARTS that point to this category (Russian + English).
+#            "выписк" matches выписка, выписки, выписку ...
+# =====================================================================
+
+# Types of documents ABOUT A SITE -> Archive/<District>/<Site>/<folder>/
+site_doc_types:
+  - folder: 01_Ownership_and_Rosreestr
+    label: Ownership, EGRN extracts, Rosreestr, cadastral documents
+    keywords: [собственност, выписк, егрн, росреестр, кадастр, правообладател, свидетельств, аренд, арендн, арендатор, ownership, rosreestr, egrn, extract, cadastral, lease]
+  - folder: 02_Protection_obligation
+    label: Protection obligations (охранные обязательства)
+    keywords: [охранн обязательств, охранное, охранного, обязательств, protection obligation, security obligation]
+  - folder: 03_Inspection_and_condition
+    label: Inspection reports, technical condition, monitoring
+    keywords: [акт осмотр, осмотр, техническ состояни, состояни, обследовани, мониторинг, фотофиксац, inspection, condition, survey, monitoring]
+  - folder: 04_Project_and_restoration
+    label: Project documentation, restoration, scientific research
+    keywords: [проект, нпд, научно, реставрац, ремонт, приспособлени, консервац, project, restoration, repair, scientific, research]
+  - folder: 05_Expertise
+    label: State historical-cultural expertise (ГИКЭ)
+    keywords: [экспертиз, гикэ, expertise, expert]
+  - folder: 06_Registration_and_passport
+    label: Register entries, passports, identification of heritage objects
+    keywords: [паспорт, учетн, учётн, реестр, выявленн, включени, регистрац, register, passport, identified, registration]
+  - folder: 07_Boundaries_and_zones
+    label: Boundaries, protected territory, protection zones, subject of protection
+    keywords: [схем располож, границ, территори, зон, предмет охран, boundar, territory, zone]
+  - folder: 08_Photos
+    label: Photographs
+    keywords: [фото, фотограф, снимк, photo, image, pictures]
+  - folder: 09_Correspondence
+    label: Letters, requests and replies about the site
+    keywords: [согласовани земляных работ, о предоставлении информаци, письм, ответ, обращени, запрос, переписк, уведомлени, letter, reply, request, correspondence, notice]
+  - folder: 10_Legal_and_court
+    label: Court cases, claims, legal disputes about the site
+    keywords: [суд, судебн, иска, иску, иском, иске, исков, арбитраж, претензи, исполнительн, court, claim, arbitration, lawsuit]
+  - folder: 11_Control_and_supervision
+    label: Inspections by the authority, orders (предписания), protocols
+    keywords: [выписк предостережени, предостережени, предписани, проверк, надзор, протокол, правонарушени, контрол, order, supervision, protocol, violation]
+  - folder: 99_Other
+    label: Other documents about the site
+    keywords: []
+
+# Documents NOT about one site -> Archive/_Administrative/<folder>/<who or year>/
+admin_categories:
+  - folder: Legal_and_Court
+    label: Court cases, arbitration, claims, enforcement (not about one site)
+    keywords: [суд, судебн, арбитраж, иска, иску, иском, иске, исков, претензи, исполнительн, court, arbitration, claim]
+    subfolder: year
+  - folder: Rosreestr_and_Property
+    label: Rosreestr / EGRN requests not tied to one site
+    keywords: [росреестр, егрн, кадастр, rosreestr, egrn]
+    subfolder: year
+  - folder: Powers_of_Attorney
+    label: Powers of attorney
+    keywords: [доверенност, power of attorney, attorney]
+    subfolder: person
+  - folder: HR_and_Employees
+    label: Staff, leave, applications, employment
+    keywords: [отпуск, заявлени, сотрудник, кадр, кадров, работник, прием на работу, увольнени, табел, employees, staff, leave, vacation, application]
+    subfolder: person
+  - folder: Regulations_NPA
+    label: Laws, regulations, internal orders (НПА)
+    keywords: [нпа, закон, постановлени, положени, регламент, приказ, распоряжени, regulation, law, decree, resolution]
+    subfolder: year
+  - folder: Control_and_Supervision
+    label: Control, supervision and prevention activity (general)
+    keywords: [контрол, надзор, профилактик, проверк, prevention, supervision, control]
+    subfolder: year
+  - folder: Templates_and_Samples
+    label: Templates, samples, blank forms
+    keywords: [образец, образц, шаблон, бланк, форма, samples, sample, template, blank, form]
+    subfolder: none
+  - folder: Lists_and_Registers
+    label: Lists and registers covering many sites (e.g. the list of ОКН the inspectorate looks after)
+    keywords: [список, перечень, перечн, реестр окн, реестр объект, list of sites, register of]
+    subfolder: none
+  - folder: Meetings_and_Board
+    label: Meetings, board (коллегия) protocols, minutes
+    keywords: [коллеги, заседани, совещани, протокол заседан, повестк, meeting, minutes, board]
+    subfolder: year
+  - folder: Correspondence
+    label: General letters and correspondence
+    keywords: [согласовани земляных работ, о предоставлении информаци, письм, переписк, обращени, ответ, исх, вх, correspondence, letter]
+    subfolder: organisation
+  - folder: Reports_General
+    label: General reports and statistics
+    keywords: [отчет, отчёт, отчетн, отчётн, доклад, статистик, report, statistics]
+    subfolder: year
+  - folder: Certificates_and_Signatures
+    label: Certificates, digital signatures, keys
+    keywords: [сертификат, certificate, подпис, signature, эцп]
+    subfolder: none
+  - folder: Publications_and_Media
+    label: Magazines, articles, publications, media
+    keywords: [журнал, magazine, газет, стать, публикац, книг, publication, article, book, media]
+    subfolder: none
+  - folder: Other_Administrative
+    label: Other administrative documents
+    keywords: []
+    subfolder: year

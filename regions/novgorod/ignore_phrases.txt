@@ -1,0 +1,5 @@
+# Phrases removed before looking for places/addresses in documents (one per line, lower case).
+# Add the inspectorate's other addresses, phone lines etc. if they cause wrong matches.
+новгородской области
+новгородская область
+мерецкова-волосова

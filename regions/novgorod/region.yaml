@@ -1,0 +1,43 @@
+# =====================================================================
+#  Region pack: Novgorod Region (Новгородская область), Russia
+#  Everything the engine knows about ONE region lives in this folder.
+#  To use Heritage Sorter for another region, copy this folder, edit the
+#  files, and set  region: regions/<your-folder>  in config.yaml.
+# =====================================================================
+
+name: Novgorod Region                         # used in AI prompts ("a district of ...")
+organisation: Novgorod Region heritage protection inspectorate
+organisation_local: Инспекция государственной охраны культурного наследия Новгородской области
+register_region: Новгородская                 # import_register.py keeps only rows of this region
+register_number_prefix: "53"                  # federal register numbers of this region start with this
+
+# The main city has its own folder, and a district is named after it.
+# "Новгородский" matches "Новгород": when both are found, the city wins
+# unless the text says "Новгородский район" explicitly.
+city: Великий Новгород
+city_district: Новгородский район
+city_district_pattern: "новгородск\\w*\\s+район|novgorodsk\\w*\\s+(?:district|raion|rayon)"
+
+# Region-specific short forms -> full words (regular expression, replacement)
+abbreviations:
+  - ['\bВ\.\s*Новгород', 'Великий Новгород']
+
+# Phrases removed before looking for places (the inspectorate's own address, region name...)
+ignore_phrases:
+  - новгородской области
+  - новгородская область
+  - новгородскую область
+  - новгородской обл
+  - novgorod region
+  - novgorod oblast
+  - мерецкова-волосова
+  - мерецкова волосова
+
+# Words too common in this region's addresses to tell two places apart
+generic_place_words: [новгородская, новгородскои, великии, великий, новгород]
+
+# Other files in this folder:
+#   districts.csv     district, short form, centre town, aliases
+#   settlements.csv   town/village -> district (the register teaches more)
+#   streets.csv       street -> town, for addresses without a town name
+#   ignore_phrases.txt  more phrases to ignore, one per line
